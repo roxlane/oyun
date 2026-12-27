@@ -621,6 +621,7 @@ function loadCharacterFrames(role) {
   for (const [anim, count] of Object.entries(SPRITE_CONFIG.animations)) {
     for (let i = 0; i < count; i++) {
       const img = new Image();
+      img.onerror = () => console.warn("Yüklenemedi:", img.src);
       img.src = `${base}/${anim}_${i}.png`;
       spriteFrames[role][anim].push(img);
     }
