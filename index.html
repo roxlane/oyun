@@ -3,31 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Emre & Aleyna: Online Co-op</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-
-  <!-- Firebase Realtime Database SDK -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Emre &amp; Aleyna — Co-op Pixel Platformer</title>
   <style>
     :root {
-      --bg-dark: #090b1a;
-      --panel-bg: rgba(16, 19, 38, 0.94);
-      --emre: #60a5fa;
-      --aleyna: #f472b6;
-      --gold: #fbbf24;
-      --ok: #34d399;
-      --danger: #ef4444;
+      --bg-dark: #0b0d14;
+      --panel: rgba(18, 22, 35, 0.9);
+      --panel-border: rgba(255, 255, 255, 0.15);
+      --accent-emre: #38bdf8;
+      --accent-aleyna: #f472b6;
+      --accent-gold: #fbbf24;
+      --accent-ok: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
 
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
-      -webkit-tap-highlight-color: transparent;
       touch-action: none;
     }
 
@@ -36,1600 +32,1151 @@
       padding: 0;
       width: 100%;
       height: 100%;
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
       overflow: hidden;
-      background: radial-gradient(circle at top, #1f1b45 0%, #0b0d1f 65%, #060711 100%);
-      color: #f8fafc;
-      font-family: 'VT323', monospace;
     }
 
-    .app {
+    #app {
       position: relative;
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100dvh;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      background: radial-gradient(circle at 50% 25%, #1e293b 0%, #090b12 75%);
+    }
+
+    canvas#gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
     }
 
     /* Üst HUD */
     .hud {
       position: fixed;
-      top: max(6px, env(safe-area-inset-top));
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(98vw, 1000px);
-      display: none;
+      top: max(10px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      right: max(12px, env(safe-area-inset-right));
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding: 6px 10px;
-      background: var(--panel-bg);
-      border: 2px solid #334155;
-      border-radius: 12px;
-      z-index: 15;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      gap: 8px;
+      pointer-events: none;
+      z-index: 20;
+      flex-wrap: wrap;
     }
-
-    .hud.show { display: flex; }
 
     .hud-group {
       display: flex;
       align-items: center;
       gap: 6px;
+      pointer-events: auto;
       flex-wrap: wrap;
     }
 
-    .badge {
-      padding: 2px 8px;
-      border-radius: 8px;
-      border: 2px solid #475569;
-      background: #0f172a;
-      font-size: 18px;
-      color: #e2e8f0;
-      white-space: nowrap;
+    .pill {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(8px);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     }
 
-    .badge.emre { border-color: var(--emre); color: #bfdbfe; }
-    .badge.aleyna { border-color: var(--aleyna); color: #fbcfe8; }
-    .badge.gold { border-color: var(--gold); color: #fde68a; }
-    .badge.room { border-color: var(--ok); color: #a7f3d0; font-family: 'Press Start 2P', monospace; font-size: 9px; padding: 5px 8px; }
-
-    .btn {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 10px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 2px solid #64748b;
-      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
-      color: #f8fafc;
-      cursor: pointer;
-      box-shadow: 0 3px 0 #0f172a;
-      transition: transform 0.08s ease;
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
     }
+    .dot.online { background: var(--accent-ok); box-shadow: 0 0 8px var(--accent-ok); }
+    .dot.demo { background: var(--accent-gold); }
 
-    .btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #0f172a;
-    }
-
-    .btn.primary {
-      border-color: var(--ok);
-      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
-    }
-
-    .btn.emre {
-      border-color: var(--emre);
-      background: linear-gradient(180deg, #2563eb 0%, #1e3a8a 100%);
-    }
-
-    .btn.aleyna {
-      border-color: var(--aleyna);
-      background: linear-gradient(180deg, #db2777 0%, #831843 100%);
-    }
-
-    .btn.gold {
-      border-color: var(--gold);
-      background: linear-gradient(180deg, #d97706 0%, #78350f 100%);
-    }
-
-    /* Oyun Alanı */
-    .stage-wrap {
-      position: relative;
-      width: min(98vw, 1024px);
-      aspect-ratio: 16 / 9;
-      max-height: 76vh;
-      background: #0b0c18;
-      border: 3px solid #334155;
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-    }
-
-    /* Hikaye Diyalog Kutusu */
-    .dialog-overlay {
-      position: absolute;
-      left: 50%;
-      top: 10px;
-      transform: translateX(-50%);
-      width: min(94%, 680px);
-      background: rgba(12, 14, 30, 0.95);
-      border: 3px solid #cbd5e1;
+    .icon-btn {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      color: var(--text);
       border-radius: 12px;
-      padding: 10px 14px;
-      display: none;
-      align-items: center;
-      gap: 12px;
-      z-index: 25;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     }
 
-    .dialog-overlay.show { display: flex; }
+    .icon-btn:active { transform: scale(0.95); }
 
-    .dialog-avatar {
-      width: 48px;
-      height: 48px;
-      min-width: 48px;
-      border-radius: 10px;
-      border: 3px solid var(--emre);
-      background: #1e293b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 18px;
-    }
-
-    .dialog-avatar.aleyna {
-      border-color: var(--aleyna);
-      background: #3b1d36;
-    }
-
-    .dialog-body { flex: 1; min-width: 0; }
-    .dialog-name {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 10px;
-      margin-bottom: 4px;
-      color: var(--emre);
-    }
-    .dialog-name.aleyna { color: var(--aleyna); }
-    .dialog-text { font-size: 20px; line-height: 1.12; color: #f8fafc; }
-    .dialog-hint {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 8px;
-      color: var(--gold);
-      margin-top: 5px;
-      text-align: right;
-    }
-
-    /* Mobil Dokunmatik Kontroller */
-    .touch-controls {
+    /* Dokunmatik Yatay Kontroller */
+    .controls {
       position: fixed;
-      bottom: max(10px, env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(98vw, 1024px);
+      left: max(14px, env(safe-area-inset-left));
+      right: max(14px, env(safe-area-inset-right));
+      bottom: max(14px, env(safe-area-inset-bottom));
       display: none;
-      align-items: flex-end;
       justify-content: space-between;
-      padding: 0 10px;
+      align-items: flex-end;
+      z-index: 25;
       pointer-events: none;
-      z-index: 20;
     }
 
-    .touch-controls.show { display: flex; }
+    .controls.active { display: flex; }
 
-    .t-group {
+    .pad {
       display: flex;
-      align-items: center;
       gap: 12px;
       pointer-events: auto;
     }
 
-    .t-btn {
-      width: 66px;
-      height: 66px;
-      border-radius: 18px;
-      border: 3px solid rgba(255, 255, 255, 0.5);
-      background: rgba(15, 23, 42, 0.62);
-      color: #ffffff;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      gap: 3px;
-      backdrop-filter: blur(4px);
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
-    }
-
-    .t-btn span.sub {
-      font-family: 'VT323', monospace;
-      font-size: 15px;
-      opacity: 0.9;
-    }
-
-    .t-btn.active {
-      transform: scale(0.93);
-      background: rgba(59, 130, 246, 0.7);
-      border-color: #fff;
-    }
-
-    .t-btn.jump {
+    .touch-btn {
       width: 74px;
       height: 74px;
-      border-radius: 50%;
-      background: rgba(16, 185, 129, 0.58);
-      border-color: #6ee7b7;
+      border-radius: 22px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.06s ease, background 0.08s ease;
     }
 
-    .t-btn.special {
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      background: rgba(244, 114, 182, 0.58);
-      border-color: #fbcfe8;
+    .touch-btn small {
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      opacity: 0.85;
+    }
+
+    .touch-btn.pressed {
+      transform: scale(0.92);
+      background: rgba(56, 189, 248, 0.38);
+      border-color: rgba(255, 255, 255, 0.75);
+    }
+
+    .touch-btn.jump {
+      width: 84px;
+      height: 84px;
+      border-radius: 28px;
+      background: rgba(251, 191, 36, 0.24);
+      border-color: rgba(251, 191, 36, 0.7);
+    }
+
+    .touch-btn.special {
+      width: 70px;
+      height: 70px;
+      border-radius: 24px;
+      background: rgba(244, 114, 182, 0.28);
+      border-color: rgba(244, 114, 182, 0.75);
+    }
+
+    /* Diyalog Kutusu */
+    .dialogue-box {
+      position: fixed;
+      left: 50%;
+      bottom: max(112px, calc(env(safe-area-inset-bottom) + 98px));
+      transform: translateX(-50%);
+      width: min(700px, calc(100vw - 32px));
+      background: rgba(13, 17, 29, 0.95);
+      border: 2px solid rgba(251, 191, 36, 0.65);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 30;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .dialogue-box.active { display: flex; }
+
+    .dialogue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .dialogue-speaker.emre { color: var(--accent-emre); }
+    .dialogue-speaker.aleyna { color: var(--accent-aleyna); }
+
+    .dialogue-text {
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .dialogue-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 2px;
     }
 
     /* Menü & Lobi Overlay */
-    .screen-overlay {
+    .overlay {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at center, rgba(30, 27, 75, 0.95) 0%, rgba(7, 8, 19, 0.98) 100%);
-      display: none;
+      background: rgba(7, 10, 18, 0.9);
+      backdrop-filter: blur(10px);
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 16px;
       z-index: 40;
-      overflow-y: auto;
     }
 
-    .screen-overlay.show { display: flex; }
+    .overlay.hidden { display: none; }
 
     .card {
-      width: min(96vw, 480px);
-      background: linear-gradient(180deg, #1a1f3d 0%, #0f1225 100%);
-      border: 4px solid #475569;
-      border-radius: 18px;
-      padding: 20px 18px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      width: min(760px, 100%);
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 22px;
+      padding: 20px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
     }
 
-    .title {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 17px;
-      line-height: 1.5;
-      margin: 0 0 8px 0;
-      background: linear-gradient(90deg, var(--emre), #fff, var(--aleyna));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+    .card h1 {
+      margin: 0 0 4px;
+      font-size: clamp(20px, 3.4vw, 28px);
+      letter-spacing: 0.03em;
     }
 
     .subtitle {
-      font-size: 21px;
-      color: #cbd5e1;
-      margin: 0 0 16px 0;
-      line-height: 1.15;
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
     }
 
-    .role-row {
+    .grid-2 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
       margin-bottom: 14px;
     }
 
     .role-card {
-      padding: 12px 8px;
-      border-radius: 12px;
-      border: 3px solid #334155;
-      background: #0f172a;
+      border: 2px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.03);
       cursor: pointer;
-      transition: transform 0.1s ease, border-color 0.15s ease;
-    }
-
-    .role-card .emoji {
-      font-size: 28px;
-      margin-bottom: 4px;
-    }
-
-    .role-card .rname {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 11px;
-      margin-bottom: 4px;
-    }
-
-    .role-card .rdesc {
-      font-size: 17px;
-      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.15s ease, transform 0.12s ease;
     }
 
     .role-card.selected.emre {
-      border-color: var(--emre);
-      background: rgba(37, 99, 235, 0.2);
-      transform: translateY(-2px);
+      border-color: var(--accent-emre);
+      background: rgba(56, 189, 248, 0.14);
     }
 
     .role-card.selected.aleyna {
-      border-color: var(--aleyna);
-      background: rgba(219, 39, 119, 0.2);
-      transform: translateY(-2px);
+      border-color: var(--accent-aleyna);
+      background: rgba(244, 114, 182, 0.14);
     }
 
-    .join-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .code-input {
-      flex: 1;
-      min-width: 0;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 2px solid #475569;
-      background: #0b0f1e;
-      color: var(--gold);
-      font-family: 'Press Start 2P', monospace;
-      font-size: 14px;
-      text-align: center;
-      text-transform: uppercase;
-      letter-spacing: 3px;
-      touch-action: auto;
-    }
-
-    .status-msg {
-      margin-top: 10px;
-      font-size: 19px;
-      color: var(--gold);
-      min-height: 24px;
-    }
-
-    .lobby-code {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 26px;
-      color: var(--gold);
-      letter-spacing: 6px;
-      padding: 12px;
-      margin: 10px 0;
-      background: #090d1a;
-      border: 3px dashed #64748b;
+    .role-preview {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      background: rgba(0, 0, 0, 0.35);
       border-radius: 12px;
+      padding: 4px;
     }
 
-    .player-status-list {
+    .room-row {
       display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    input.code-input {
+      flex: 1 1 140px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #0b0d14;
+      background: var(--accent-gold);
+    }
+
+    .btn.secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      border: 1px solid var(--panel-border);
+    }
+
+    .btn.online { background: var(--accent-ok); }
+
+    .status-line {
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 18px;
+      margin-top: 6px;
+    }
+
+    .lobby-players {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--panel-border);
+    }
+
+    /* Dikey ekranda yatay oynama uyarısı */
+    .rotate-hint {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 10, 18, 0.96);
+      display: none;
       flex-direction: column;
-      gap: 8px;
-      margin: 14px 0;
-    }
-
-    .p-status {
-      display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #0f172a;
-      border: 2px solid #334155;
-      font-size: 20px;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 60;
+      gap: 12px;
     }
 
-    .p-status.online { border-color: var(--ok); }
-    .dot {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #475569;
-      margin-right: 8px;
-    }
-    .p-status.online .dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
-
-    @media (max-width: 720px) {
-      .stage-wrap {
-        width: 100vw;
-        border-radius: 0;
-        border-left: none;
-        border-right: none;
-        max-height: 62vh;
-      }
-      .t-btn { width: 58px; height: 58px; }
-      .t-btn.jump { width: 66px; height: 66px; }
-      .t-btn.special { width: 54px; height: 54px; }
-      .dialog-text { font-size: 18px; }
+    @media (orientation: portrait) and (max-width: 900px) {
+      .rotate-hint.show { display: flex; }
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <!-- Üst Bilgi Çubuğu -->
-    <div class="hud" id="hud">
+  <div id="app">
+    <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+    <div class="hud">
       <div class="hud-group">
-        <span class="badge gold" id="levelLabel">BÖLÜM 1/3</span>
-        <span class="badge room" id="roomBadge">ODA: ----</span>
-        <span class="badge" id="gemLabel">★ 0/0</span>
+        <div class="pill"><span class="dot" id="connDot"></span><span id="hudConn">DEMO</span></div>
+        <div class="pill" id="hudLevel">Bölüm 1/3</div>
+        <div class="pill" id="hudRoom">Oda: DEMO</div>
+        <div class="pill" id="hudStars">★ 0/0</div>
       </div>
       <div class="hud-group">
-        <span class="badge emre" id="roleBadge">SEN: EMRE</span>
-        <button class="btn" id="soundBtn" onclick="toggleSound()">SES</button>
-        <button class="btn" onclick="requestRestart()">YENİLE</button>
-        <button class="btn" onclick="leaveRoom()">ÇIKIŞ</button>
+        <button class="icon-btn" id="btnSwitchControl" type="button">Kontrol: EMRE</button>
+        <button class="icon-btn" id="btnRestartLevel" type="button">Sıfırla</button>
+        <button class="icon-btn" id="btnFullscreen" type="button">Tam Ekran</button>
+        <button class="icon-btn" id="btnLobby" type="button">Lobi</button>
       </div>
     </div>
 
-    <!-- Oyun Alanı -->
-    <div class="stage-wrap">
-      <canvas id="gameCanvas"></canvas>
-
-      <!-- Hikayeli Mesaj Kutusu -->
-      <div class="dialog-overlay" id="dialogBox" onclick="advanceDialog()">
-        <div class="dialog-avatar" id="dialogAvatar">E</div>
-        <div class="dialog-body">
-          <div class="dialog-name" id="dialogName">EMRE</div>
-          <div class="dialog-text" id="dialogText">...</div>
-          <div class="dialog-hint">DOKUN → DEVAM ET</div>
-        </div>
+    <div class="dialogue-box" id="dialogueBox">
+      <div class="dialogue-header">
+        <span class="dialogue-speaker emre" id="dialogueSpeaker">EMRE</span>
+        <span id="dialogueProgress" style="color: var(--muted); font-size: 11px;">1/2</span>
+      </div>
+      <div class="dialogue-text" id="dialogueText">...</div>
+      <div class="dialogue-actions">
+        <button class="icon-btn" id="btnSkipDialogue" type="button">Geç</button>
+        <button class="icon-btn" id="btnNextDialogue" type="button">Devam ▶</button>
       </div>
     </div>
 
-    <!-- Mobil Dokunmatik Kontroller (WASD YOK) -->
-    <div class="touch-controls" id="touchControls">
-      <div class="t-group">
-        <button class="t-btn" id="btnLeft" aria-label="Sol">◀<span class="sub">SOL</span></button>
-        <button class="t-btn" id="btnRight" aria-label="Sağ">▶<span class="sub">SAĞ</span></button>
+    <div class="controls" id="touchControls">
+      <div class="pad">
+        <button class="touch-btn" id="btnLeft" type="button">◀<small>SOL</small></button>
+        <button class="touch-btn" id="btnRight" type="button">▶<small>SAĞ</small></button>
       </div>
-      <div class="t-group">
-        <button class="t-btn special" id="btnSpecial" aria-label="Özel">♥<span class="sub">ÖZEL</span></button>
-        <button class="t-btn jump" id="btnJump" aria-label="Zıpla">▲<span class="sub">ZIPLA</span></button>
+      <div class="pad">
+        <button class="touch-btn special" id="btnSpecial" type="button">♥<small>ÖZEL</small></button>
+        <button class="touch-btn jump" id="btnJump" type="button">▲<small>ZIPLA</small></button>
       </div>
     </div>
 
-    <!-- 1) GİRİŞ MENÜSÜ -->
-    <div class="screen-overlay show" id="menuScreen">
+    <div class="overlay" id="lobbyOverlay">
       <div class="card">
-        <h1 class="title">EMRE & ALEYNA<br/>ONLINE CO-OP</h1>
-        <p class="subtitle">Telefonlarınızdan aynı odaya girin, birbirinize yardım ederek kapılara ulaşın! ♥</p>
+        <h1>Emre &amp; Aleyna</h1>
+        <p class="subtitle">Yatay co-op pixel platformer • Firebase Realtime Database online sync + tek cihaz Demo</p>
 
-        <div class="role-row">
-          <div class="role-card emre selected" id="pickEmre" onclick="selectRole('emre')">
-            <div class="emoji">🧊</div>
-            <div class="rname" style="color: var(--emre);">EMRE</div>
-            <div class="rdesc">Mavi buz havuzlarından geçer</div>
+        <div class="grid-2">
+          <div class="role-card emre selected" id="pickEmre" data-role="emre">
+            <img class="role-preview" src="./erkek/idle_0.png" alt="Emre" />
+            <div>
+              <div style="font-weight: 800; color: var(--accent-emre);">EMRE</div>
+              <div style="font-size: 12px; color: var(--muted);">Mavi/Siyah Parka • Hızlı &amp; Plaka</div>
+            </div>
           </div>
-          <div class="role-card aleyna" id="pickAleyna" onclick="selectRole('aleyna')">
-            <div class="emoji">🔥</div>
-            <div class="rname" style="color: var(--aleyna);">ALEYNA</div>
-            <div class="rdesc">Pembe kor havuzlarından geçer</div>
+          <div class="role-card aleyna" id="pickAleyna" data-role="aleyna">
+            <img class="role-preview" src="./kiz/idle_0.png" alt="Aleyna" />
+            <div>
+              <div style="font-weight: 800; color: var(--accent-aleyna);">ALEYNA</div>
+              <div style="font-size: 12px; color: var(--muted);">Siyah Parka • Yüksek Zıplama &amp; Kalp</div>
+            </div>
           </div>
         </div>
 
-        <button class="btn primary" style="width: 100%; padding: 12px;" onclick="createRoom()">
-          ODA OLUŞTUR
-        </button>
-
-        <div class="join-row">
+        <div class="room-row">
+          <button class="btn online" id="btnCreateRoom" type="button">Online Oda Kur</button>
           <input class="code-input" id="roomCodeInput" maxlength="4" placeholder="KOD" />
-          <button class="btn gold" onclick="joinRoom()">KATIL</button>
+          <button class="btn" id="btnJoinRoom" type="button">Odaya Katıl</button>
+          <button class="btn secondary" id="btnDemoStart" type="button">Demo Başlat</button>
         </div>
 
-        <button class="btn" style="width: 100%; margin-top: 10px;" onclick="startDemoMode()">
-          DEMO TEST (TEK TELEFON)
-        </button>
-
-        <div class="status-msg" id="menuStatus"></div>
+        <div class="lobby-players">
+          <span class="badge" id="badgeEmre">Emre: Bekleniyor</span>
+          <span class="badge" id="badgeAleyna">Aleyna: Bekleniyor</span>
+        </div>
+        <div class="status-line" id="lobbyStatus">Hazır.</div>
       </div>
     </div>
 
-    <!-- 2) LOBİ EKRANI -->
-    <div class="screen-overlay" id="lobbyScreen">
-      <div class="card">
-        <h2 class="title">ODA HAZIR</h2>
-        <p class="subtitle">Bu kodu sevgiline gönder:</p>
-        <div class="lobby-code" id="lobbyCodeText">----</div>
-
-        <div class="player-status-list">
-          <div class="p-status" id="statusEmre">
-            <span><span class="dot"></span>EMRE</span>
-            <span id="statusEmreText">Bekleniyor...</span>
-          </div>
-          <div class="p-status" id="statusAleyna">
-            <span><span class="dot"></span>ALEYNA</span>
-            <span id="statusAleynaText">Bekleniyor...</span>
-          </div>
-        </div>
-
-        <button class="btn primary" style="width: 100%; padding: 12px;" onclick="hostStartGame()">
-          OYUNU BAŞLAT
-        </button>
-        <button class="btn" style="width: 100%; margin-top: 8px;" onclick="leaveRoom()">
-          MENÜYE DÖN
-        </button>
+    <div class="rotate-hint show" id="rotateHint">
+      <div style="font-size: 40px;">📱↻</div>
+      <div style="font-size: 18px; font-weight: 800;">Telefonu Yatay Çevir</div>
+      <div style="font-size: 13px; color: var(--muted); max-width: 280px;">
+        Emre &amp; Aleyna yatay ekranda en iyi görünür.
       </div>
-    </div>
-
-    <!-- 3) OYUN SONU EKRANI -->
-    <div class="screen-overlay" id="endScreen">
-      <div class="card">
-        <h2 class="title">TEBRİKLER! ♥<br/>TÜM BÖLÜMLER BİTTİ</h2>
-        <p class="subtitle">Emre ve Aleyna birlikte her engeli aştı!</p>
-        <button class="btn primary" style="width: 100%; padding: 12px;" onclick="restartFromBeginning()">
-          BAŞTAN OYNA
-        </button>
-        <button class="btn" style="width: 100%; margin-top: 8px;" onclick="leaveRoom()">
-          MENÜYE DÖN
-        </button>
-      </div>
+      <button class="btn secondary" id="btnDismissRotate" type="button">Yine de Dikey Devam Et</button>
     </div>
   </div>
 
+  <!-- Firebase Compat SDK (Realtime Database) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
   <script>
-    /* =========================================================================
-       1) FIREBASE AYARLARI
-       Kendi Firebase Realtime Database bilgilerini aşağıya yapıştırabilirsin.
-       Henüz girmediysen bile "DEMO TEST" ile oyunu hemen deneyebilirsin!
-       ========================================================================= */
-    const FIREBASE_CONFIG = {
-      apiKey: "BURAYA_API_KEY",
-      authDomain: "BURAYA_PROJE.firebaseapp.com",
-      databaseURL: "https://BURAYA_PROJE-default-rtdb.firebaseio.com",
-      projectId: "BURAYA_PROJE",
-      storageBucket: "BURAYA_PROJE.appspot.com",
-      messagingSenderId: "000000000000",
-      appId: "1:000000000000:web:000000000000"
-    };
-
-    /* =========================================================================
-       2) HARİCİ SPRITE SHEET AYARLARI
-       Kestiğin all_horizontal.png dosyalarını kullanmak için true yap!
-       ========================================================================= */
+    // =========================================================================
+    // 1. SPRITE AYARLARI (Tekil PNG kareler: ./erkek/ ve ./kiz/)
+    // =========================================================================
     const SPRITE_CONFIG = {
-  useExternalSprites: true,
-  frameWidth: 128,
-  frameHeight: 128,
-  folders: {
-    emre: "./erkek",
-    aleyna: "./kiz" // GitHub Pages'ta sorun çıkarsa "./kiz" yap
-  },
-  animations: {
-    idle: 4,
-    walk: 6,
-    run: 6,
-    special: 4
-  }
-};
-
-const spriteFrames = {
-  emre: { idle: [], walk: [], run: [], special: [] },
-  aleyna: { idle: [], walk: [], run: [], special: [] }
-};
-
-function loadCharacterFrames(role) {
-  const base = SPRITE_CONFIG.folders[role];
-  for (const [anim, count] of Object.entries(SPRITE_CONFIG.animations)) {
-    for (let i = 0; i < count; i++) {
-      const img = new Image();
-      img.onerror = () => console.warn("Yüklenemedi:", img.src);
-      img.src = `${base}/${anim}_${i}.png`;
-      spriteFrames[role][anim].push(img);
-    }
-  }
-}
-
-if (SPRITE_CONFIG.useExternalSprites) {
-  loadCharacterFrames("emre");
-  loadCharacterFrames("aleyna");
-}    /* =========================================================================
-       3) FIREBASE BAŞLATMA
-       ========================================================================= */
-    let db = null;
-    let firebaseReady = false;
-
-    function initFirebase() {
-      try {
-        const isPlaceholder =
-          !FIREBASE_CONFIG.databaseURL ||
-          FIREBASE_CONFIG.databaseURL.includes("BURAYA_PROJE");
-        if (isPlaceholder || typeof firebase === "undefined") {
-          firebaseReady = false;
-          return;
-        }
-        if (!firebase.apps.length) {
-          firebase.initializeApp(FIREBASE_CONFIG);
-        }
-        db = firebase.database();
-        firebaseReady = true;
-      } catch (e) {
-        firebaseReady = false;
-      }
-    }
-    initFirebase();
-
-    /* =========================================================================
-       4) SES EFEKTLERİ
-       ========================================================================= */
-    let audioCtx = null;
-    let soundEnabled = true;
-
-    function ensureAudio() {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
-      }
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-    }
-
-    function playTone(f1, f2, dur, type = "square", vol = 0.06) {
-      if (!soundEnabled) return;
-      ensureAudio();
-      if (!audioCtx) return;
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(f1, audioCtx.currentTime);
-      o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), audioCtx.currentTime + dur);
-      g.gain.setValueAtTime(vol, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      o.connect(g);
-      g.connect(audioCtx.destination);
-      o.start();
-      o.stop(audioCtx.currentTime + dur);
-    }
-
-    const sfx = {
-      jump: () => playTone(260, 560, 0.11, "square", 0.05),
-      gem: () => {
-        playTone(660, 990, 0.08, "triangle", 0.08);
-        setTimeout(() => playTone(990, 1320, 0.1, "triangle", 0.06), 65);
+      useExternalSprites: true,
+      folders: {
+        emre: "./erkek",
+        aleyna: "./kiz"
       },
-      heart: () => playTone(520, 880, 0.16, "sine", 0.08),
-      hurt: () => playTone(220, 70, 0.22, "sawtooth", 0.08),
-      dialog: () => playTone(500, 620, 0.05, "square", 0.03),
-      win: () => [523, 659, 784, 1046].forEach((n, i) => setTimeout(() => playTone(n, n * 1.02, 0.16, "triangle", 0.07), i * 90))
+      animations: {
+        idle:    { count: 4, fps: 6 },
+        walk:    { count: 6, fps: 10 },
+        run:     { count: 6, fps: 14 },
+        special: { count: 4, fps: 8 }
+      }
     };
 
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      document.getElementById("soundBtn").textContent = soundEnabled ? "SES" : "SESSİZ";
+    const spriteFrames = {
+      emre:   { idle: [], walk: [], run: [], special: [] },
+      aleyna: { idle: [], walk: [], run: [], special: [] }
+    };
+
+    function loadCharacterFrames(role) {
+      const base = SPRITE_CONFIG.folders[role];
+      for (const [anim, cfg] of Object.entries(SPRITE_CONFIG.animations)) {
+        for (let i = 0; i < cfg.count; i++) {
+          const img = new Image();
+          img.onerror = () => console.warn("Sprite yüklenemedi:", img.src);
+          img.src = `${base}/${anim}_${i}.png`;
+          spriteFrames[role][anim].push(img);
+        }
+      }
     }
 
-    /* =========================================================================
-       5) BÖLÜMLER (3 CO-OP LEVEL)
-       ========================================================================= */
+    if (SPRITE_CONFIG.useExternalSprites) {
+      loadCharacterFrames("emre");
+      loadCharacterFrames("aleyna");
+    }
+
+    function getCharacterFrame(role, state, timeMs) {
+      const animKey = state === "jump" ? "run" : state;
+      const frames = spriteFrames[role]?.[animKey] || [];
+      if (!frames.length) return null;
+      const fps = SPRITE_CONFIG.animations[animKey]?.fps || 8;
+      const idx = Math.floor(timeMs / (1000 / fps)) % frames.length;
+      const img = frames[idx];
+      return img && img.complete && img.naturalWidth > 0 ? img : null;
+    }
+
+    // =========================================================================
+    // 2. FIREBASE REALTIME DATABASE AYARLARI
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      databaseURL: "",
+      projectId: "",
+      appId: ""
+    };
+
+    let db = null;
+    function initFirebaseIfConfigured() {
+      if (db) return true;
+      if (!FIREBASE_CONFIG.databaseURL || !FIREBASE_CONFIG.apiKey || !window.firebase) return false;
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      db = firebase.database();
+      return true;
+    }
+
+    // =========================================================================
+    // 3. BÖLÜMLER (Platform, Havuz, Hareketli Zemin, Diyalog)
+    // =========================================================================
     const LEVELS = [
       {
-        emreStart: { x: 70, y: 420 },
-        aleynaStart: { x: 130, y: 420 },
-        introDialog: [
-          { who: "emre", text: "Aleyna hazır mısın? Bu gece gizli kapıları birlikte açıyoruz!" },
-          { who: "aleyna", text: "Her zamanki gibi! Sen mavi buzlardan, ben pembe korlardan geçerim." }
-        ],
-        winDialog: [
-          { who: "aleyna", text: "İlk bölüm tamam! Süper ekiptik Emre." },
-          { who: "emre", text: "Hadi sıradaki kata çıkalım!" }
-        ],
+        name: "Bölüm 1: İlk Buluşma",
+        spawn: { emre: { x: 110, y: 500 }, aleyna: { x: 190, y: 500 } },
         platforms: [
-          { x: 0, y: 500, w: 960, h: 40 },
-          { x: 0, y: 0, w: 20, h: 540 },
-          { x: 940, y: 0, w: 20, h: 540 },
-          { x: 0, y: 0, w: 960, h: 20 },
-          { x: 20, y: 390, w: 240, h: 22 },
-          { x: 320, y: 360, w: 220, h: 22 },
-          { x: 600, y: 340, w: 180, h: 22 },
-          { x: 780, y: 260, w: 160, h: 22 },
-          { x: 420, y: 230, w: 240, h: 22 },
-          { x: 120, y: 180, w: 240, h: 22 },
-          { x: 680, y: 140, w: 260, h: 22 }
+          { x: 0, y: 610, w: 1280, h: 110 },
+          { x: 340, y: 495, w: 250, h: 24 },
+          { x: 690, y: 395, w: 260, h: 24 },
+          { x: 980, y: 505, w: 240, h: 24 }
         ],
-        hazards: [
-          { x: 290, y: 492, w: 120, h: 12, type: "blue" },
-          { x: 520, y: 492, w: 120, h: 12, type: "pink" },
-          { x: 360, y: 352, w: 90, h: 10, type: "purple" }
+        movingPlatform: { x: 590, y: 540, w: 110, h: 20, minX: 560, maxX: 760, speed: 70, dir: 1 },
+        pools: [{ x: 430, y: 596, w: 140, h: 14, color: "#0ea5e9", label: "SU" }],
+        switchPlate: { x: 445, y: 479, w: 62, h: 16 },
+        door: { x: 1135, y: 385, w: 68, h: 120, openY: 260 },
+        stars: [
+          { x: 475, y: 430, collected: false },
+          { x: 820, y: 335, collected: false },
+          { x: 1095, y: 445, collected: false }
         ],
-        plates: [{ id: "p1", x: 190, y: 382, w: 48, h: 8, color: "#fbbf24" }],
-        doors: [{ id: "d1", x: 600, y: 260, w: 20, h: 80, plateId: "p1", color: "#fbbf24" }],
-        movingPlatforms: [{ x: 260, y: 270, w: 110, h: 18, x1: 260, x2: 360, y1: 270, y2: 270, speed: 1.1, dir: 1 }],
-        gems: [
-          { x: 350, y: 455, type: "blue", got: false },
-          { x: 580, y: 455, type: "pink", got: false },
-          { x: 520, y: 190, type: "gold", got: false },
-          { x: 220, y: 140, type: "gold", got: false }
+        intro: [
+          { speaker: "emre", text: "Aleyna, kapı kapalı. Sen yukarı çık, ben plakaya basayım!" },
+          { speaker: "aleyna", text: "Tamam Emre, kalp işaretini unutmadan kapıya koşuyorum ♥" }
         ],
-        exits: {
-          emre: { x: 800, y: 80, w: 44, h: 60 },
-          aleyna: { x: 865, y: 80, w: 44, h: 60 }
-        }
+        outro: [
+          { speaker: "emre", text: "Harika uyumdu! İkinci köprüye geçelim." }
+        ]
       },
       {
-        emreStart: { x: 60, y: 440 },
-        aleynaStart: { x: 60, y: 290 },
-        introDialog: [
-          { who: "aleyna", text: "Bu sefer ayrı katlardayız! Plakaya basıp birbirimize yol açalım." },
-          { who: "emre", text: "Gözüm hep sende, başlıyoruz!" }
-        ],
-        winDialog: [
-          { who: "emre", text: "Sen olmasan bu kapı açılmazdı." },
-          { who: "aleyna", text: "Son kuleye hazır mısın?" }
-        ],
+        name: "Bölüm 2: Köprü",
+        spawn: { emre: { x: 90, y: 500 }, aleyna: { x: 165, y: 500 } },
         platforms: [
-          { x: 0, y: 500, w: 960, h: 40 },
-          { x: 0, y: 0, w: 20, h: 540 },
-          { x: 940, y: 0, w: 20, h: 540 },
-          { x: 0, y: 0, w: 960, h: 20 },
-          { x: 20, y: 350, w: 300, h: 22 },
-          { x: 420, y: 330, w: 220, h: 22 },
-          { x: 720, y: 300, w: 220, h: 22 },
-          { x: 290, y: 430, w: 120, h: 20 },
-          { x: 540, y: 420, w: 140, h: 20 },
-          { x: 640, y: 170, w: 300, h: 22 },
-          { x: 240, y: 190, w: 260, h: 22 },
-          { x: 60, y: 230, w: 130, h: 22 }
+          { x: 0, y: 610, w: 430, h: 110 },
+          { x: 850, y: 610, w: 430, h: 110 },
+          { x: 495, y: 465, w: 290, h: 24 }
         ],
-        hazards: [
-          { x: 210, y: 492, w: 240, h: 12, type: "blue" },
-          { x: 480, y: 322, w: 110, h: 10, type: "pink" },
-          { x: 680, y: 492, w: 160, h: 12, type: "purple" }
+        movingPlatform: { x: 430, y: 560, w: 120, h: 20, minX: 410, maxX: 740, speed: 95, dir: 1 },
+        pools: [{ x: 890, y: 596, w: 120, h: 14, color: "#ec4899", label: "KALP" }],
+        switchPlate: { x: 610, y: 449, w: 62, h: 16 },
+        door: { x: 1085, y: 490, w: 68, h: 120, openY: 365 },
+        stars: [
+          { x: 640, y: 395, collected: false },
+          { x: 950, y: 540, collected: false }
         ],
-        plates: [
-          { id: "pA", x: 220, y: 342, w: 48, h: 8, color: "#f472b6" },
-          { id: "pE", x: 585, y: 412, w: 48, h: 8, color: "#60a5fa" }
+        intro: [
+          { speaker: "aleyna", text: "Hareketli zemini yakalayıp ortadaki plakaya basalım." },
+          { speaker: "emre", text: "Seninleyken her zıplama kolay." }
         ],
-        doors: [
-          { id: "dA", x: 460, y: 420, w: 20, h: 80, plateId: "pA", color: "#f472b6" },
-          { id: "dE", x: 700, y: 220, w: 20, h: 80, plateId: "pE", color: "#60a5fa" }
-        ],
-        movingPlatforms: [{ x: 510, y: 210, w: 100, h: 18, x1: 510, x2: 510, y1: 185, y2: 310, speed: 1.25, dir: 1 }],
-        gems: [
-          { x: 320, y: 460, type: "blue", got: false },
-          { x: 530, y: 290, type: "pink", got: false },
-          { x: 120, y: 190, type: "gold", got: false },
-          { x: 360, y: 150, type: "gold", got: false }
-        ],
-        exits: {
-          emre: { x: 790, y: 110, w: 44, h: 60 },
-          aleyna: { x: 855, y: 110, w: 44, h: 60 }
-        }
+        outro: [
+          { speaker: "aleyna", text: "Son bölüme yaklaştık!" }
+        ]
       },
       {
-        emreStart: { x: 70, y: 440 },
-        aleynaStart: { x: 850, y: 440 },
-        introDialog: [
-          { who: "emre", text: "Son kule! Sen sağdan, ben soldan tırmanalım." },
-          { who: "aleyna", text: "Zirvede buluşacağız! ♥" }
-        ],
-        winDialog: [
-          { who: "emre", text: "BAŞARDIK! Bütün kuleyi birlikte fethettik Aleyna!" },
-          { who: "aleyna", text: "İyi ki yanımdasın Emre ♥" }
-        ],
+        name: "Bölüm 3: Gün Batımı",
+        spawn: { emre: { x: 85, y: 500 }, aleyna: { x: 160, y: 500 } },
         platforms: [
-          { x: 0, y: 500, w: 960, h: 40 },
-          { x: 0, y: 0, w: 20, h: 540 },
-          { x: 940, y: 0, w: 20, h: 540 },
-          { x: 0, y: 0, w: 960, h: 20 },
-          { x: 20, y: 410, w: 180, h: 20 },
-          { x: 180, y: 330, w: 140, h: 20 },
-          { x: 20, y: 250, w: 160, h: 20 },
-          { x: 760, y: 410, w: 180, h: 20 },
-          { x: 640, y: 330, w: 140, h: 20 },
-          { x: 780, y: 250, w: 160, h: 20 },
-          { x: 350, y: 370, w: 260, h: 22 },
-          { x: 340, y: 230, w: 280, h: 22 },
-          { x: 390, y: 125, w: 180, h: 22 }
+          { x: 0, y: 610, w: 1280, h: 110 },
+          { x: 290, y: 505, w: 190, h: 24 },
+          { x: 550, y: 395, w: 190, h: 24 },
+          { x: 810, y: 495, w: 190, h: 24 }
         ],
-        hazards: [
-          { x: 360, y: 492, w: 110, h: 12, type: "blue" },
-          { x: 490, y: 492, w: 110, h: 12, type: "pink" },
-          { x: 440, y: 362, w: 80, h: 10, type: "purple" }
+        movingPlatform: { x: 480, y: 455, w: 100, h: 20, minX: 470, maxX: 760, speed: 85, dir: 1 },
+        pools: [{ x: 610, y: 596, w: 160, h: 14, color: "#a855f7", label: "RÜYA" }],
+        switchPlate: { x: 615, y: 379, w: 62, h: 16 },
+        door: { x: 1135, y: 490, w: 68, h: 120, openY: 365 },
+        stars: [
+          { x: 385, y: 445, collected: false },
+          { x: 645, y: 335, collected: false },
+          { x: 905, y: 435, collected: false }
         ],
-        plates: [
-          { id: "pL", x: 70, y: 242, w: 48, h: 8, color: "#60a5fa" },
-          { id: "pR", x: 840, y: 242, w: 48, h: 8, color: "#f472b6" }
+        intro: [
+          { speaker: "emre", text: "Son kapıdayız. İkimiz birden girince hikâye tamamlanıyor." },
+          { speaker: "aleyna", text: "Haydi ♥" }
         ],
-        doors: [
-          { id: "dL", x: 340, y: 150, w: 20, h: 80, plateId: "pR", color: "#f472b6" },
-          { id: "dR", x: 600, y: 150, w: 20, h: 80, plateId: "pL", color: "#60a5fa" }
-        ],
-        movingPlatforms: [
-          { x: 200, y: 185, w: 100, h: 16, x1: 190, x2: 260, y1: 185, y2: 185, speed: 1.3, dir: 1 },
-          { x: 660, y: 185, w: 100, h: 16, x1: 700, x2: 770, y1: 185, y2: 185, speed: 1.3, dir: -1 }
-        ],
-        gems: [
-          { x: 250, y: 290, type: "blue", got: false },
-          { x: 710, y: 290, type: "pink", got: false },
-          { x: 480, y: 315, type: "gold", got: false },
-          { x: 480, y: 185, type: "gold", got: false }
-        ],
-        exits: {
-          emre: { x: 415, y: 65, w: 44, h: 60 },
-          aleyna: { x: 500, y: 65, w: 44, h: 60 }
-        }
+        outro: [
+          { speaker: "emre", text: "Tebrikler! Tüm bölümleri birlikte tamamladınız ♥" }
+        ]
       }
     ];
 
-    /* =========================================================================
-       6) OYUN VE ODA DURUMU
-       ========================================================================= */
+    // =========================================================================
+    // 4. DURUM, FIREBASE SYNC & UI
+    // =========================================================================
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
-    const WORLD_W = 960;
-    const WORLD_H = 540;
-    canvas.width = WORLD_W;
-    canvas.height = WORLD_H;
-    ctx.imageSmoothingEnabled = false;
 
-    let myRole = "emre";
-    let roomCode = null;
-    let isDemoMode = false;
-    let roomRef = null;
-    let inGame = false;
-    let levelIndex = 0;
-    let level = JSON.parse(JSON.stringify(LEVELS[0]));
-    let levelWon = false;
-    let globalTime = 0;
-    let lastSyncTime = 0;
-    let heartCooldown = 0;
-    let shakeTime = 0;
+    const state = {
+      myRole: "emre",
+      activeControlRole: "emre", // Demo modda ikisini ayrı sürmek için
+      mode: "demo", // "demo" | "firebase"
+      roomCode: "DEMO",
+      levelIndex: 0,
+      hearts: [],
+      dialogueQueue: [],
+      dialogueIndex: 0,
+      pendingOutroAdvance: false,
+      levelTransitionLock: 0,
+      players: {
+        emre:   { x: 110, y: 500, vx: 0, vy: 0, w: 56, h: 72, facing: 1, grounded: false, anim: "idle", specialTimer: 0, targetX: 110, targetY: 500, online: false },
+        aleyna: { x: 190, y: 500, vx: 0, vy: 0, w: 56, h: 72, facing: 1, grounded: false, anim: "idle", specialTimer: 0, targetX: 190, targetY: 500, online: false }
+      },
+      input: { left: false, right: false, jumpPressed: false, specialPressed: false },
+      roomRef: null,
+      lastSync: 0,
+      lastHeartSync: 0
+    };
 
-    // Dokunmatik girişler (WASD YOK)
-    const input = { left: false, right: false, jump: false, special: false };
-
-    let dialogQueue = [];
-    let dialogCallback = null;
-    let isDialogOpen = false;
-    let particles = [];
-
-    const stars = Array.from({ length: 70 }, () => ({
-      x: Math.random() * WORLD_W,
-      y: Math.random() * (WORLD_H - 90),
-      s: Math.random() > 0.7 ? 3 : 2,
-      p: Math.random() * Math.PI * 2
-    }));
-
-    function makePlayer(name, x, y) {
-      return {
-        name, x, y, w: 30, h: 48,
-        vx: 0, vy: 0, facing: 1,
-        onGround: false, anim: "idle", animTime: 0,
-        atDoor: false, specialTimer: 0,
-        targetX: x, targetY: y
-      };
+    function updateConnUI(connected, label) {
+      const dot = document.getElementById("connDot");
+      dot.className = "dot " + (state.mode === "firebase" ? (connected ? "online" : "") : "demo");
+      document.getElementById("hudConn").textContent = label || (state.mode === "firebase" ? (connected ? "ONLINE" : "BAĞLANIYOR") : "DEMO");
+      document.getElementById("badgeEmre").textContent = `Emre: ${state.players.emre.online || state.mode === "demo" ? "Hazır" : "Bekleniyor"}`;
+      document.getElementById("badgeAleyna").textContent = `Aleyna: ${state.players.aleyna.online || state.mode === "demo" ? "Hazır" : "Bekleniyor"}`;
     }
 
-    let emre = makePlayer("emre", 70, 420);
-    let aleyna = makePlayer("aleyna", 130, 420);
+    function loadLevel(index, broadcast = false) {
+      state.levelIndex = ((index % LEVELS.length) + LEVELS.length) % LEVELS.length;
+      const lvl = LEVELS[state.levelIndex];
+      lvl.stars.forEach(s => (s.collected = false));
+      lvl.movingPlatform.x = (lvl.movingPlatform.minX + lvl.movingPlatform.maxX) / 2;
+      lvl.movingPlatform.dir = 1;
 
-    function getLocalPlayer() { return myRole === "emre" ? emre : aleyna; }
-    function getRemotePlayer() { return myRole === "emre" ? aleyna : emre; }
+      for (const role of ["emre", "aleyna"]) {
+        const p = state.players[role];
+        p.x = lvl.spawn[role].x;
+        p.y = lvl.spawn[role].y;
+        p.vx = p.vy = 0;
+        p.targetX = p.x;
+        p.targetY = p.y;
+        p.specialTimer = 0;
+      }
 
-    /* =========================================================================
-       7) MENÜ, LOBİ VE FIREBASE ODA SİSTEMİ
-       ========================================================================= */
-    function selectRole(role) {
-      myRole = role;
-      document.getElementById("pickEmre").classList.toggle("selected", role === "emre");
-      document.getElementById("pickAleyna").classList.toggle("selected", role === "aleyna");
+      state.pendingOutroAdvance = false;
+      state.levelTransitionLock = 0.8;
+      state.dialogueQueue = [...lvl.intro];
+      state.dialogueIndex = 0;
+      updateDialogueUI();
+      updateHud();
+
+      if (broadcast && state.mode === "firebase" && state.roomRef) {
+        state.roomRef.child("meta").update({ levelIndex: state.levelIndex, updatedAt: Date.now() });
+      }
     }
 
-    function setMenuStatus(msg) {
-      document.getElementById("menuStatus").textContent = msg;
+    function updateHud() {
+      const lvl = LEVELS[state.levelIndex];
+      const collected = lvl.stars.filter(s => s.collected).length;
+      document.getElementById("hudLevel").textContent = `${lvl.name}`;
+      document.getElementById("hudRoom").textContent = `Oda: ${state.roomCode}`;
+      document.getElementById("hudStars").textContent = `★ ${collected}/${lvl.stars.length}`;
+      document.getElementById("btnSwitchControl").textContent = `Kontrol: ${state.activeControlRole.toUpperCase()}`;
+      document.getElementById("btnSwitchControl").style.display = state.mode === "demo" ? "inline-block" : "none";
     }
 
-    function randomCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let out = "";
-      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
-      return out;
+    function openDialogue(list, onFinishAdvance = false) {
+      state.dialogueQueue = [...list];
+      state.dialogueIndex = 0;
+      state.pendingOutroAdvance = onFinishAdvance;
+      updateDialogueUI();
     }
 
-    function showScreen(id) {
-      ["menuScreen", "lobbyScreen", "endScreen"].forEach((s) => {
-        document.getElementById(s).classList.toggle("show", s === id);
-      });
-    }
-
-    function createRoom() {
-      ensureAudio();
-      if (!firebaseReady) {
-        setMenuStatus("Firebase ayarı girilmedi! Demo Test ile oynayabilirsin.");
+    function updateDialogueUI() {
+      const box = document.getElementById("dialogueBox");
+      if (state.dialogueIndex >= state.dialogueQueue.length) {
+        box.classList.remove("active");
+        if (state.pendingOutroAdvance) {
+          state.pendingOutroAdvance = false;
+          loadLevel(state.levelIndex + 1, true);
+        }
         return;
       }
-      isDemoMode = false;
-      roomCode = randomCode();
-      connectRoom(roomCode, true);
+      const item = state.dialogueQueue[state.dialogueIndex];
+      const sp = document.getElementById("dialogueSpeaker");
+      sp.textContent = item.speaker === "emre" ? "EMRE" : "ALEYNA";
+      sp.className = `dialogue-speaker ${item.speaker}`;
+      document.getElementById("dialogueText").textContent = item.text;
+      document.getElementById("dialogueProgress").textContent = `${state.dialogueIndex + 1}/${state.dialogueQueue.length}`;
+      box.classList.add("active");
     }
 
-    function joinRoom() {
-      ensureAudio();
-      if (!firebaseReady) {
-        setMenuStatus("Firebase ayarı girilmedi! Demo Test ile oynayabilirsin.");
-        return;
+    document.getElementById("btnNextDialogue").addEventListener("click", () => {
+      state.dialogueIndex += 1;
+      updateDialogueUI();
+    });
+
+    document.getElementById("btnSkipDialogue").addEventListener("click", () => {
+      state.dialogueIndex = state.dialogueQueue.length;
+      updateDialogueUI();
+    });
+
+    // Firebase Oda Bağlantısı
+    function detachRoomListeners() {
+      if (state.roomRef) {
+        state.roomRef.off();
+        state.roomRef = null;
       }
-      const code = document.getElementById("roomCodeInput").value.trim().toUpperCase();
-      if (code.length !== 4) {
-        setMenuStatus("Lütfen 4 haneli oda kodunu gir.");
-        return;
-      }
-      isDemoMode = false;
-      roomCode = code;
-      connectRoom(roomCode, false);
+      state.players.emre.online = false;
+      state.players.aleyna.online = false;
     }
 
-    function connectRoom(code, isCreator) {
-      if (roomRef) roomRef.off();
-      roomRef = db.ref(`rooms/${code}`);
-
-      if (isCreator) {
-        roomRef.set({
-          state: "lobby",
-          level: 0,
-          createdAt: Date.now(),
-          gems: {}
-        });
+    function connectFirebaseRoom(code, isHost) {
+      detachRoomListeners();
+      if (!initFirebaseIfConfigured()) {
+        document.getElementById("lobbyStatus").textContent = "FIREBASE_CONFIG eksik; Demo mod açıldı.";
+        startDemo(code);
+        return;
       }
 
-      const myRef = roomRef.child(`players/${myRole}`);
+      state.mode = "firebase";
+      state.roomCode = code;
+      const roomRef = db.ref(`rooms/${code}`);
+      state.roomRef = roomRef;
+
+      const myRef = roomRef.child(`players/${state.myRole}`);
+      myRef.onDisconnect().remove();
       myRef.set({
-        online: true,
-        x: myRole === "emre" ? 70 : 130,
-        y: 420,
-        vx: 0, vy: 0,
+        x: LEVELS[0].spawn[state.myRole].x,
+        y: LEVELS[0].spawn[state.myRole].y,
         facing: 1,
         anim: "idle",
-        atDoor: false,
-        specialSeq: 0
+        online: true,
+        updatedAt: Date.now()
       });
-      myRef.onDisconnect().remove();
 
-      document.getElementById("lobbyCodeText").textContent = code;
-      document.getElementById("roomBadge").textContent = `ODA: ${code}`;
-      document.getElementById("roleBadge").textContent = `SEN: ${myRole.toUpperCase()}`;
-      showScreen("lobbyScreen");
+      if (isHost) {
+        roomRef.child("meta").set({ levelIndex: 0, createdAt: Date.now() });
+      }
 
-      // Oda durumunu dinle
-      roomRef.on("value", (snap) => {
-        const data = snap.val();
-        if (!data) return;
-
-        // Lobi bağlantı göstergeleri
-        const emreOnline = !!(data.players && data.players.emre && data.players.emre.online);
-        const aleynaOnline = !!(data.players && data.players.aleyna && data.players.aleyna.online);
-        document.getElementById("statusEmre").classList.toggle("online", emreOnline);
-        document.getElementById("statusEmreText").textContent = emreOnline ? "Bağlı ✓" : "Bekleniyor...";
-        document.getElementById("statusAleyna").classList.toggle("online", aleynaOnline);
-        document.getElementById("statusAleynaText").textContent = aleynaOnline ? "Bağlı ✓" : "Bekleniyor...";
-
-        // Oyun başlatma & bölüm geçiş senkronu
-        if (data.state === "playing") {
-          if (!inGame) {
-            enterGame(data.level || 0);
-          } else if (typeof data.level === "number" && data.level !== levelIndex) {
-            loadLevel(data.level, true);
-          }
-        } else if (data.state === "finished" && inGame) {
-          showScreen("endScreen");
-          document.getElementById("touchControls").classList.remove("show");
-        }
-
-        // Yıldız senkronu
-        if (data.gems && inGame) {
-          Object.keys(data.gems).forEach((idxStr) => {
-            const i = Number(idxStr);
-            if (level.gems[i] && !level.gems[i].got) {
-              level.gems[i].got = true;
-              updateGemHUD();
-            }
-          });
-        }
-
-        // Karşı oyuncunun pozisyonunu güncelle (lerp hedefi)
-        const remoteRole = myRole === "emre" ? "aleyna" : "emre";
-        const rData = data.players && data.players[remoteRole];
-        if (rData) {
-          const rp = getRemotePlayer();
-          rp.targetX = typeof rData.x === "number" ? rData.x : rp.x;
-          rp.targetY = typeof rData.y === "number" ? rData.y : rp.y;
-          rp.facing = rData.facing || 1;
-          rp.anim = rData.anim || "idle";
-          rp.atDoor = !!rData.atDoor;
-          if (rData.specialSeq && rData.specialSeq !== rp.lastSpecialSeq) {
-            rp.lastSpecialSeq = rData.specialSeq;
-            rp.specialTimer = 45;
-            spawnHeart(rp.x + rp.w / 2, rp.y - 6);
+      roomRef.child("players").on("value", (snap) => {
+        const val = snap.val() || {};
+        for (const role of ["emre", "aleyna"]) {
+          const pData = val[role];
+          state.players[role].online = Boolean(pData && pData.online);
+          if (role !== state.myRole && pData) {
+            state.players[role].targetX = Number(pData.x) || state.players[role].x;
+            state.players[role].targetY = Number(pData.y) || state.players[role].y;
+            state.players[role].facing = pData.facing === -1 ? -1 : 1;
+            state.players[role].anim = pData.anim || "idle";
           }
         }
+        updateConnUI(true, "ONLINE");
+      });
+
+      roomRef.child("meta/levelIndex").on("value", (snap) => {
+        const idx = snap.val();
+        if (typeof idx === "number" && idx !== state.levelIndex) {
+          loadLevel(idx, false);
+        }
+      });
+
+      roomRef.child("hearts").limitToLast(10).on("child_added", (snap) => {
+        const h = snap.val();
+        if (!h || h.from === state.myRole) return;
+        state.hearts.push({ x: h.x, y: h.y, life: 1.0 });
+      });
+
+      document.getElementById("lobbyOverlay").classList.add("hidden");
+      document.getElementById("touchControls").classList.add("active");
+      loadLevel(0, false);
+      updateConnUI(true, "ONLINE");
+    }
+
+    function startDemo(code = "DEMO") {
+      detachRoomListeners();
+      state.mode = "demo";
+      state.roomCode = code;
+      state.activeControlRole = state.myRole;
+      document.getElementById("lobbyOverlay").classList.add("hidden");
+      document.getElementById("touchControls").classList.add("active");
+      loadLevel(state.levelIndex, false);
+      updateConnUI(false, "DEMO");
+    }
+
+    function syncMyPlayer(nowMs) {
+      if (state.mode !== "firebase" || !state.roomRef) return;
+      if (nowMs - state.lastSync < 60) return;
+      state.lastSync = nowMs;
+      const p = state.players[state.myRole];
+      state.roomRef.child(`players/${state.myRole}`).update({
+        x: Math.round(p.x),
+        y: Math.round(p.y),
+        facing: p.facing,
+        anim: p.anim,
+        online: true,
+        updatedAt: Date.now()
       });
     }
 
-    function hostStartGame() {
-      ensureAudio();
-      if (isDemoMode) {
-        enterGame(0);
-        return;
-      }
-      if (roomRef) {
-        roomRef.update({ state: "playing", level: 0, gems: {} });
-      }
-    }
-
-    function startDemoMode() {
-      ensureAudio();
-      isDemoMode = true;
-      roomCode = "DEMO";
-      document.getElementById("roomBadge").textContent = "DEMO MOD";
-      document.getElementById("roleBadge").textContent = `SEN: ${myRole.toUpperCase()}`;
-      enterGame(0);
-    }
-
-    function enterGame(startLevel) {
-      inGame = true;
-      showScreen(null);
-      document.getElementById("hud").classList.add("show");
-      document.getElementById("touchControls").classList.add("show");
-      loadLevel(startLevel, true);
-    }
-
-    function leaveRoom() {
-      if (roomRef) {
-        roomRef.child(`players/${myRole}`).remove();
-        roomRef.off();
-        roomRef = null;
-      }
-      inGame = false;
-      isDemoMode = false;
-      document.getElementById("hud").classList.remove("show");
-      document.getElementById("touchControls").classList.remove("show");
-      document.getElementById("dialogBox").classList.remove("show");
-      showScreen("menuScreen");
-    }
-
-    function requestRestart() {
-      if (isDemoMode) {
-        loadLevel(levelIndex, false);
-        return;
-      }
-      if (roomRef) {
-        roomRef.update({ gems: {}, level: levelIndex, restartTick: Date.now() });
-      }
-      loadLevel(levelIndex, false);
-    }
-
-    function restartFromBeginning() {
-      if (isDemoMode) {
-        enterGame(0);
-        return;
-      }
-      if (roomRef) {
-        roomRef.update({ state: "playing", level: 0, gems: {} });
-      }
-      enterGame(0);
-    }
-
-    /* =========================================================================
-       8) DOKUNMATİK BUTON BAĞLANTILARI
-       ========================================================================= */
-    function bindTouchButton(id, keyName, onPress = null) {
+    // =========================================================================
+    // 5. DOKUNMATİK KONTROLLER & LOBİ BUTONLARI
+    // =========================================================================
+    function bindHoldButton(id, onChange) {
       const el = document.getElementById(id);
-      const down = (e) => {
-        e.preventDefault();
-        ensureAudio();
-        input[keyName] = true;
-        el.classList.add("active");
-        if (onPress) onPress();
-      };
-      const up = (e) => {
-        e.preventDefault();
-        input[keyName] = false;
-        el.classList.remove("active");
-      };
+      const down = (e) => { e.preventDefault(); el.classList.add("pressed"); onChange(true); };
+      const up   = (e) => { e.preventDefault(); el.classList.remove("pressed"); onChange(false); };
       el.addEventListener("pointerdown", down);
       el.addEventListener("pointerup", up);
       el.addEventListener("pointercancel", up);
       el.addEventListener("pointerleave", up);
     }
 
-    bindTouchButton("btnLeft", "left");
-    bindTouchButton("btnRight", "right");
-    bindTouchButton("btnJump", "jump");
-    bindTouchButton("btnSpecial", "special", () => {
-      const lp = getLocalPlayer();
-      lp.specialTimer = 45;
-      sfx.heart();
-      spawnHeart(lp.x + lp.w / 2, lp.y - 8);
-      if (roomRef && !isDemoMode) {
-        roomRef.child(`players/${myRole}/specialSeq`).set(Date.now());
-      }
+    bindHoldButton("btnLeft", (v) => (state.input.left = v));
+    bindHoldButton("btnRight", (v) => (state.input.right = v));
+    document.getElementById("btnJump").addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      state.input.jumpPressed = true;
+    });
+    document.getElementById("btnSpecial").addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      state.input.specialPressed = true;
     });
 
-    /* =========================================================================
-       9) DİYALOG VE LEVEL YÖNETİMİ
-       ========================================================================= */
-    function showDialog(lines, cb = null) {
-      if (!lines || !lines.length) {
-        if (cb) cb();
-        return;
-      }
-      dialogQueue = [...lines];
-      dialogCallback = cb;
-      isDialogOpen = true;
-      renderDialog();
+    const pickEmre = document.getElementById("pickEmre");
+    const pickAleyna = document.getElementById("pickAleyna");
+    function selectRole(role) {
+      state.myRole = role;
+      state.activeControlRole = role;
+      pickEmre.classList.toggle("selected", role === "emre");
+      pickAleyna.classList.toggle("selected", role === "aleyna");
+      updateHud();
     }
+    pickEmre.addEventListener("click", () => selectRole("emre"));
+    pickAleyna.addEventListener("click", () => selectRole("aleyna"));
 
-    function renderDialog() {
-      const box = document.getElementById("dialogBox");
-      if (!dialogQueue.length) {
-        box.classList.remove("show");
-        isDialogOpen = false;
-        const cb = dialogCallback;
-        dialogCallback = null;
-        if (cb) cb();
-        return;
-      }
-      const line = dialogQueue[0];
-      const isA = line.who === "aleyna";
-      const av = document.getElementById("dialogAvatar");
-      const nm = document.getElementById("dialogName");
-      av.textContent = isA ? "A" : "E";
-      av.className = "dialog-avatar" + (isA ? " aleyna" : "");
-      nm.textContent = isA ? "ALEYNA" : "EMRE";
-      nm.className = "dialog-name" + (isA ? " aleyna" : "");
-      document.getElementById("dialogText").textContent = line.text;
-      box.classList.add("show");
-      sfx.dialog();
-    }
+    document.getElementById("btnSwitchControl").addEventListener("click", () => {
+      state.activeControlRole = state.activeControlRole === "emre" ? "aleyna" : "emre";
+      updateHud();
+    });
 
-    function advanceDialog() {
-      if (!isDialogOpen) return;
-      dialogQueue.shift();
-      renderDialog();
-    }
+    document.getElementById("btnRestartLevel").addEventListener("click", () => {
+      loadLevel(state.levelIndex, true);
+    });
 
-    function loadLevel(idx, showIntro) {
-      levelIndex = idx;
-      level = JSON.parse(JSON.stringify(LEVELS[idx]));
-      levelWon = false;
-      particles = [];
-      emre = makePlayer("emre", level.emreStart.x, level.emreStart.y);
-      aleyna = makePlayer("aleyna", level.aleynaStart.x, level.aleynaStart.y);
-      document.getElementById("levelLabel").textContent = `BÖLÜM ${idx + 1}/${LEVELS.length}`;
-      updateGemHUD();
-      if (showIntro) showDialog(level.introDialog);
-    }
+    document.getElementById("btnDemoStart").addEventListener("click", () => startDemo("DEMO"));
 
-    function updateGemHUD() {
-      const got = level.gems.filter((g) => g.got).length;
-      document.getElementById("gemLabel").textContent = `★ ${got}/${level.gems.length}`;
-    }
+    document.getElementById("btnCreateRoom").addEventListener("click", () => {
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById("roomCodeInput").value = code;
+      connectFirebaseRoom(code, true);
+    });
 
-    /* =========================================================================
-       10) FİZİK, SENKRONİZASYON VE PARTİKÜLLER
-       ========================================================================= */
-    const GRAVITY = 0.56;
-    const MOVE_SPEED = 3.9;
-    const JUMP_FORCE = -11.8;
+    document.getElementById("btnJoinRoom").addEventListener("click", () => {
+      const code = (document.getElementById("roomCodeInput").value || "1234").trim().toUpperCase();
+      connectFirebaseRoom(code, false);
+    });
 
+    document.getElementById("btnLobby").addEventListener("click", () => {
+      document.getElementById("lobbyOverlay").classList.remove("hidden");
+      document.getElementById("touchControls").classList.remove("active");
+    });
+
+    document.getElementById("btnFullscreen").addEventListener("click", async () => {
+      try {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock("landscape").catch(() => {});
+          }
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (_) {}
+    });
+
+    document.getElementById("btnDismissRotate").addEventListener("click", () => {
+      document.getElementById("rotateHint").classList.remove("show");
+    });
+
+    // =========================================================================
+    // 6. FİZİK, HAREKETLİ ZEMİN & ÇİZİM
+    // =========================================================================
     function rectsOverlap(a, b) {
       return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
     }
 
-    function spawnBurst(x, y, color, count = 10) {
-      for (let i = 0; i < count; i++) {
-        particles.push({
-          x, y,
-          vx: (Math.random() - 0.5) * 4.5,
-          vy: (Math.random() - 0.8) * 4.5,
-          life: 26 + Math.random() * 14,
-          maxLife: 40,
-          color,
-          size: 3 + Math.random() * 3,
-          kind: "pixel"
-        });
+    function stepMovingPlatform(dt) {
+      const mp = LEVELS[state.levelIndex].movingPlatform;
+      if (!mp) return;
+      const prevX = mp.x;
+      mp.x += mp.dir * mp.speed * dt;
+      if (mp.x <= mp.minX) { mp.x = mp.minX; mp.dir = 1; }
+      if (mp.x + mp.w >= mp.maxX) { mp.x = mp.maxX - mp.w; mp.dir = -1; }
+      const dx = mp.x - prevX;
+
+      for (const role of ["emre", "aleyna"]) {
+        const p = state.players[role];
+        if (p.grounded && Math.abs((p.y + p.h) - mp.y) <= 4 && p.x + p.w > mp.x && p.x < mp.x + mp.w) {
+          p.x = Math.max(0, Math.min(canvas.width - p.w, p.x + dx));
+        }
       }
     }
 
-    function spawnHeart(x, y) {
-      for (let i = 0; i < 3; i++) {
-        particles.push({
-          x: x + (Math.random() - 0.5) * 18,
-          y: y - i * 4,
-          vx: (Math.random() - 0.5) * 0.9,
-          vy: -1.4 - Math.random() * 0.5,
-          life: 48,
-          maxLife: 48,
-          color: "#fb7185",
-          size: 10,
-          kind: "heart"
-        });
-      }
-    }
+    function stepPlayer(role, dt, isControlled) {
+      const p = state.players[role];
+      const lvl = LEVELS[state.levelIndex];
 
-    function isPlatePressed(plateId) {
-      const pl = level.plates.find((p) => p.id === plateId);
-      if (!pl) return false;
-      const z = { x: pl.x - 2, y: pl.y - 10, w: pl.w + 4, h: pl.h + 12 };
-      return rectsOverlap(emre, z) || rectsOverlap(aleyna, z);
-    }
-
-    function getSolidRects() {
-      const solids = [...level.platforms, ...level.movingPlatforms];
-      level.doors.forEach((d) => { if (!isPlatePressed(d.plateId)) solids.push(d); });
-      return solids;
-    }
-
-    function update() {
-      globalTime += 0.016;
-      if (shakeTime > 0) shakeTime--;
-      if (!inGame) return;
-
-      // Hareketli platformlar
-      level.movingPlatforms.forEach((mp) => {
-        const ox = mp.x;
-        if (mp.x1 !== mp.x2) {
-          mp.x += mp.speed * mp.dir;
-          if (mp.x >= mp.x2 || mp.x <= mp.x1) mp.dir *= -1;
-        }
-        if (mp.y1 !== mp.y2) {
-          mp.y += mp.speed * mp.dir;
-          if (mp.y >= mp.y2 || mp.y <= mp.y1) mp.dir *= -1;
-        }
-        mp.dx = mp.x - ox;
-      });
-
-      const solids = getSolidRects();
-      const lp = getLocalPlayer();
-      const rp = getRemotePlayer();
-
-      if (!isDialogOpen && !levelWon) {
-        if (input.left) { lp.vx = -MOVE_SPEED; lp.facing = -1; }
-        else if (input.right) { lp.vx = MOVE_SPEED; lp.facing = 1; }
-        else { lp.vx *= 0.72; if (Math.abs(lp.vx) < 0.1) lp.vx = 0; }
-
-        if (input.jump && lp.onGround) {
-          lp.vy = JUMP_FORCE;
-          lp.onGround = false;
-          sfx.jump();
-          spawnBurst(lp.x + lp.w / 2, lp.y + lp.h, "#cbd5e1", 5);
-        }
-
-        lp.vy = Math.min(13, lp.vy + GRAVITY);
-
-        // X
-        lp.x += lp.vx;
-        for (const s of solids) {
-          if (rectsOverlap(lp, s)) {
-            if (lp.vx > 0) lp.x = s.x - lp.w;
-            else if (lp.vx < 0) lp.x = s.x + s.w;
-            lp.vx = 0;
-          }
-        }
-
-        // Y
-        lp.y += lp.vy;
-        lp.onGround = false;
-        for (const s of solids) {
-          if (rectsOverlap(lp, s)) {
-            if (lp.vy > 0) {
-              lp.y = s.y - lp.h;
-              lp.vy = 0;
-              lp.onGround = true;
-              if (s.dx) lp.x += s.dx;
-            } else if (lp.vy < 0) {
-              lp.y = s.y + s.h;
-              lp.vy = 0;
-            }
-          }
-        }
-
-        // Tehlikeler
-        for (const h of level.hazards) {
-          const hurtEmre = lp.name === "emre" && (h.type === "pink" || h.type === "purple");
-          const hurtAleyna = lp.name === "aleyna" && (h.type === "blue" || h.type === "purple");
-          if (rectsOverlap(lp, h) && (hurtEmre || hurtAleyna)) {
-            sfx.hurt();
-            shakeTime = 12;
-            spawnBurst(lp.x + lp.w / 2, lp.y + lp.h / 2, "#ef4444", 16);
-            const st = lp.name === "emre" ? level.emreStart : level.aleynaStart;
-            lp.x = st.x; lp.y = st.y; lp.vx = 0; lp.vy = 0;
-          }
-        }
-
-        // Yıldız toplama
-        level.gems.forEach((g, idx) => {
-          if (g.got) return;
-          const box = { x: g.x - 10, y: g.y - 10, w: 20, h: 20 };
-          const ok = (lp.name === "emre" && (g.type === "blue" || g.type === "gold")) ||
-                     (lp.name === "aleyna" && (g.type === "pink" || g.type === "gold"));
-          if (ok && rectsOverlap(lp, box)) {
-            g.got = true;
-            sfx.gem();
-            spawnBurst(g.x, g.y, g.type === "blue" ? "#60a5fa" : g.type === "pink" ? "#f472b6" : "#fbbf24", 12);
-            updateGemHUD();
-            if (roomRef && !isDemoMode) {
-              roomRef.child(`gems/${idx}`).set(true);
-            }
-          }
-        });
-      }
-
-      // Animasyon durumu
-      if (lp.specialTimer > 0) { lp.specialTimer--; lp.anim = "special"; }
-      else if (!lp.onGround) lp.anim = "jump";
-      else if (Math.abs(lp.vx) > 0.3) lp.anim = "walk";
-      else lp.anim = "idle";
-      lp.animTime += lp.anim === "walk" ? 0.24 : 0.09;
-
-      // Demo modda karşı oyuncu seni tatlıca takip eder
-      if (isDemoMode) {
-        rp.targetX = lp.x + (myRole === "emre" ? 44 : -44);
-        rp.targetY = lp.y;
-        rp.facing = lp.facing;
-        rp.anim = lp.anim;
-      }
-
-      // Karşı oyuncuya yumuşak geçiş (lerp)
-      rp.x += (rp.targetX - rp.x) * 0.28;
-      rp.y += (rp.targetY - rp.y) * 0.28;
-      rp.animTime += rp.anim === "walk" ? 0.24 : 0.09;
-      if (rp.specialTimer > 0) rp.specialTimer--;
-
-      // Yaklaşınca kalp
-      if (heartCooldown > 0) heartCooldown--;
-      if (Math.hypot(emre.x - aleyna.x, emre.y - aleyna.y) < 46 && heartCooldown === 0 && !isDialogOpen) {
-        heartCooldown = 80;
-        spawnHeart((emre.x + aleyna.x) / 2 + 15, Math.min(emre.y, aleyna.y) - 6);
-      }
-
-      // Çıkış kapıları
-      lp.atDoor = rectsOverlap(lp, level.exits[lp.name]);
-      if (isDemoMode) rp.atDoor = rectsOverlap(rp, level.exits[rp.name]);
-
-      if (emre.atDoor && aleyna.atDoor && !levelWon) {
-        levelWon = true;
-        sfx.win();
-        showDialog(level.winDialog, () => {
-          if (levelIndex + 1 < LEVELS.length) {
-            if (roomRef && !isDemoMode) {
-              roomRef.update({ level: levelIndex + 1, gems: {} });
-            } else {
-              loadLevel(levelIndex + 1, true);
-            }
-          } else {
-            if (roomRef && !isDemoMode) roomRef.update({ state: "finished" });
-            showScreen("endScreen");
-            document.getElementById("touchControls").classList.remove("show");
-          }
-        });
-      }
-
-      // Throttle'lı Firebase senkron (~60ms)
-      const now = performance.now();
-      if (roomRef && !isDemoMode && now - lastSyncTime > 60) {
-        lastSyncTime = now;
-        roomRef.child(`players/${myRole}`).update({
-          online: true,
-          x: Math.round(lp.x),
-          y: Math.round(lp.y),
-          vx: Number(lp.vx.toFixed(1)),
-          vy: Number(lp.vy.toFixed(1)),
-          facing: lp.facing,
-          anim: lp.anim,
-          atDoor: lp.atDoor
-        });
-      }
-
-      // Partiküller
-      particles.forEach((pt) => {
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        if (pt.kind !== "heart") pt.vy += 0.14;
-        pt.life--;
-      });
-      particles = particles.filter((pt) => pt.life > 0);
-    }
-
-    /* =========================================================================
-       11) ÇİZİM
-       ========================================================================= */
-    function drawBackground() {
-      const g = ctx.createLinearGradient(0, 0, 0, WORLD_H);
-      g.addColorStop(0, "#0b1026");
-      g.addColorStop(0.55, "#191b3a");
-      g.addColorStop(1, "#2a1f3d");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
-
-      ctx.fillStyle = "#fef3c7";
-      ctx.beginPath(); ctx.arc(820, 86, 36, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#121731";
-      ctx.beginPath(); ctx.arc(834, 78, 30, 0, Math.PI * 2); ctx.fill();
-
-      stars.forEach((st) => {
-        ctx.fillStyle = `rgba(255,255,255,${0.35 + Math.sin(globalTime * 2 + st.p) * 0.4})`;
-        ctx.fillRect(st.x, st.y, st.s, st.s);
-      });
-
-      ctx.fillStyle = "#101228";
-      for (let i = 0; i < 16; i++) {
-        const bx = i * 68 - 10;
-        const bh = 90 + ((i * 37) % 110);
-        ctx.fillRect(bx, WORLD_H - bh, 58, bh);
-      }
-    }
-
-    function drawLevel() {
-      level.platforms.forEach((p) => {
-        ctx.fillStyle = "#262b44"; ctx.fillRect(p.x, p.y, p.w, p.h);
-        ctx.fillStyle = "#3f4a73"; ctx.fillRect(p.x, p.y, p.w, 6);
-        ctx.strokeStyle = "#111424"; ctx.lineWidth = 2; ctx.strokeRect(p.x, p.y, p.w, p.h);
-      });
-
-      level.movingPlatforms.forEach((mp) => {
-        ctx.fillStyle = "#475569"; ctx.fillRect(mp.x, mp.y, mp.w, mp.h);
-        ctx.fillStyle = "#fbbf24"; ctx.fillRect(mp.x + 6, mp.y + 4, mp.w - 12, 4);
-      });
-
-      level.hazards.forEach((h) => {
-        ctx.fillStyle = h.type === "blue" ? "#2563eb" : h.type === "pink" ? "#db2777" : "#7e22ce";
-        ctx.fillRect(h.x, h.y, h.w, h.h);
-        ctx.fillStyle = h.type === "blue" ? "#93c5fd" : h.type === "pink" ? "#fbcfe8" : "#d8b4fe";
-        ctx.fillRect(h.x + 2, h.y, h.w - 4, 4);
-      });
-
-      level.plates.forEach((pl) => {
-        const pr = isPlatePressed(pl.id);
-        ctx.fillStyle = pr ? "#34d399" : pl.color;
-        ctx.fillRect(pl.x, pr ? pl.y + 4 : pl.y, pl.w, pr ? 4 : 8);
-      });
-
-      level.doors.forEach((d) => {
-        if (isPlatePressed(d.plateId)) {
-          ctx.strokeStyle = "rgba(255,255,255,0.22)";
-          ctx.setLineDash([4, 4]);
-          ctx.strokeRect(d.x, d.y, d.w, d.h);
-          ctx.setLineDash([]);
-        } else {
-          ctx.fillStyle = d.color; ctx.fillRect(d.x, d.y, d.w, d.h);
-        }
-      });
-
-      const drawExit = (ex, col, lbl, active) => {
-        ctx.fillStyle = active ? col : "#1e293b";
-        ctx.fillRect(ex.x, ex.y, ex.w, ex.h);
-        ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.strokeRect(ex.x, ex.y, ex.w, ex.h);
-        ctx.fillStyle = "#fff"; ctx.font = "11px 'Press Start 2P', monospace"; ctx.textAlign = "center";
-        ctx.fillText(lbl, ex.x + ex.w / 2, ex.y - 8);
-      };
-      drawExit(level.exits.emre, "#60a5fa", "E", emre.atDoor);
-      drawExit(level.exits.aleyna, "#f472b6", "A", aleyna.atDoor);
-
-      level.gems.forEach((g) => {
-        if (g.got) return;
-        const y = g.y + Math.sin(globalTime * 4 + g.x) * 4;
-        ctx.fillStyle = g.type === "blue" ? "#60a5fa" : g.type === "pink" ? "#f472b6" : "#fbbf24";
-        ctx.beginPath();
-        ctx.moveTo(g.x, y - 9); ctx.lineTo(g.x + 9, y);
-        ctx.lineTo(g.x, y + 9); ctx.lineTo(g.x - 9, y);
-        ctx.closePath(); ctx.fill();
-      });
-    }
-
-    function drawCharacter(p) {
-      const isE = p.name === "emre";
-
-      if (SPRITE_CONFIG.useExternalSprites && spriteLoaded[p.name]) {
-        const anim = SPRITE_CONFIG.animations[p.anim] || SPRITE_CONFIG.animations.idle;
-        const fi = anim.start + (Math.floor(p.animTime * 2) % anim.count);
-        ctx.save();
-        ctx.translate(p.x + p.w / 2, p.y + p.h);
-        ctx.scale(p.facing, 1);
-        ctx.drawImage(
-          spriteImages[p.name],
-          fi * SPRITE_CONFIG.frameWidth, 0,
-          SPRITE_CONFIG.frameWidth, SPRITE_CONFIG.frameHeight,
-          -28, -56, 56, 56
-        );
-        ctx.restore();
+      if (!isControlled && state.mode === "firebase") {
+        p.x += (p.targetX - p.x) * Math.min(1, dt * 14);
+        p.y += (p.targetY - p.y) * Math.min(1, dt * 14);
         return;
       }
 
-      const walk = p.anim === "walk";
-      const step = walk ? Math.sin(p.animTime * 2.4) * 3 : 0;
-      const bounce = walk ? Math.abs(Math.sin(p.animTime * 2.4)) * 2 : 0;
-      const wave = p.anim === "special" || levelWon ? -9 : 0;
+      const speed = role === "emre" ? 305 : 285;
+      const gravity = 1160;
+      const jumpVel = role === "aleyna" ? -575 : -535;
+
+      if (isControlled) {
+        let dir = 0;
+        if (state.input.left) dir -= 1;
+        if (state.input.right) dir += 1;
+        p.vx = dir * speed;
+        if (dir !== 0) p.facing = dir;
+
+        if (state.input.jumpPressed && p.grounded) {
+          p.vy = jumpVel;
+          p.grounded = false;
+        }
+        state.input.jumpPressed = false;
+
+        if (state.input.specialPressed) {
+          p.specialTimer = 0.7;
+          const hx = p.x + p.w / 2;
+          const hy = p.y;
+          state.hearts.push({ x: hx, y: hy, life: 1.0 });
+          if (state.mode === "firebase" && state.roomRef && performance.now() - state.lastHeartSync > 250) {
+            state.lastHeartSync = performance.now();
+            state.roomRef.child("hearts").push({ from: role, x: hx, y: hy, t: Date.now() });
+          }
+          state.input.specialPressed = false;
+        }
+      } else {
+        p.vx = 0;
+      }
+
+      p.vy += gravity * dt;
+      p.x += p.vx * dt;
+      p.x = Math.max(0, Math.min(canvas.width - p.w, p.x));
+
+      const prevY = p.y;
+      p.y += p.vy * dt;
+      p.grounded = false;
+
+      const allPlats = [...lvl.platforms];
+      if (lvl.movingPlatform) allPlats.push(lvl.movingPlatform);
+
+      for (const plat of allPlats) {
+        if (p.vy >= 0 && prevY + p.h <= plat.y + 14 && p.y + p.h >= plat.y && p.x + p.w > plat.x && p.x < plat.x + plat.w) {
+          p.y = plat.y - p.h;
+          p.vy = 0;
+          p.grounded = true;
+        }
+      }
+
+      // Havuz teması -> güvenli spawn
+      for (const pool of lvl.pools || []) {
+        if (rectsOverlap(p, pool)) {
+          p.x = lvl.spawn[role].x;
+          p.y = lvl.spawn[role].y;
+          p.vx = p.vy = 0;
+        }
+      }
+
+      if (p.specialTimer > 0) {
+        p.specialTimer = Math.max(0, p.specialTimer - dt);
+        p.anim = "special";
+      } else if (!p.grounded) {
+        p.anim = "run";
+      } else if (Math.abs(p.vx) > 10) {
+        p.anim = "walk";
+      } else {
+        p.anim = "idle";
+      }
+
+      for (const s of lvl.stars) {
+        if (!s.collected && rectsOverlap(p, { x: s.x - 18, y: s.y - 18, w: 36, h: 36 })) {
+          s.collected = true;
+          updateHud();
+        }
+      }
+    }
+
+    function drawCharacter(role, nowMs) {
+      const p = state.players[role];
+      const frameImg = SPRITE_CONFIG.useExternalSprites ? getCharacterFrame(role, p.anim, nowMs) : null;
 
       ctx.save();
-      ctx.translate(p.x + p.w / 2, p.y + p.h - bounce);
+      ctx.translate(p.x + p.w / 2, p.y + p.h);
       ctx.scale(p.facing, 1);
 
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(-10, -7 + step, 8, 7);
-      ctx.fillRect(2, -7 - step, 8, 7);
-
-      ctx.fillStyle = isE ? "#171717" : "#271c19";
-      ctx.fillRect(-12, -28, 24, 23);
-      ctx.fillStyle = isE ? "#334155" : "#78350f";
-      ctx.fillRect(-3, -27, 6, 18);
-
-      ctx.fillStyle = isE ? "#1f2937" : "#3b241c";
-      ctx.fillRect(-15, -26 + wave, 4, 14);
-      ctx.fillRect(11, -26 + wave, 4, 14);
-
-      ctx.fillStyle = "#f1c27d";
-      ctx.fillRect(-11, -46, 22, 19);
-
-      ctx.fillStyle = isE ? "#2d1e15" : "#4a2c1d";
-      ctx.fillRect(-12, -49, 24, 7);
-      ctx.fillRect(-12, -45, 4, isE ? 9 : 19);
-      ctx.fillRect(8, -45, 4, isE ? 7 : 19);
-
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(-5, -39, 3, 4);
-      ctx.fillRect(4, -39, 3, 4);
-
-      if (isE) {
-        ctx.fillStyle = "#1f1510";
-        ctx.fillRect(-4, -32, 9, 2);
-        ctx.fillRect(-3, -28, 7, 2);
+      if (frameImg) {
+        ctx.drawImage(frameImg, -44, -96, 88, 96);
       } else {
-        ctx.fillStyle = "#fb7185";
-        ctx.fillRect(-8, -34, 3, 2);
-        ctx.fillRect(7, -34, 3, 2);
-        ctx.fillStyle = "#3b1d10";
-        ctx.fillRect(3, -34, 2, 2);
+        ctx.fillStyle = role === "emre" ? "#38bdf8" : "#f472b6";
+        ctx.fillRect(-p.w / 2, -p.h, p.w, p.h);
       }
       ctx.restore();
 
-      ctx.fillStyle = isE ? "#93c5fd" : "#fbcfe8";
-      ctx.font = "9px 'Press Start 2P', monospace";
+      // Üst etiket
+      ctx.fillStyle = role === "emre" ? "#38bdf8" : "#f472b6";
+      ctx.font = "bold 12px monospace";
       ctx.textAlign = "center";
-      ctx.fillText(isE ? "EMRE" : "ALEYNA", p.x + p.w / 2, p.y - 6);
+      ctx.fillText(role === "emre" ? "EMRE" : "ALEYNA", p.x + p.w / 2, p.y - 14);
     }
 
-    function drawParticles() {
-      particles.forEach((pt) => {
-        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-        ctx.fillStyle = pt.color;
-        if (pt.kind === "heart") {
-          ctx.font = "16px serif"; ctx.textAlign = "center";
-          ctx.fillText("♥", pt.x, pt.y);
-        } else {
-          ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
-        }
-      });
+    function render(nowMs) {
+      const lvl = LEVELS[state.levelIndex];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      grad.addColorStop(0, "#172554");
+      grad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const plateActive =
+        rectsOverlap(state.players.emre, lvl.switchPlate) ||
+        rectsOverlap(state.players.aleyna, lvl.switchPlate);
+
+      for (const plat of lvl.platforms) {
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+        ctx.fillStyle = "#64748b";
+        ctx.fillRect(plat.x, plat.y, plat.w, 6);
+      }
+
+      if (lvl.movingPlatform) {
+        const mp = lvl.movingPlatform;
+        ctx.fillStyle = "#0284c7";
+        ctx.fillRect(mp.x, mp.y, mp.w, mp.h);
+        ctx.fillStyle = "#7dd3fc";
+        ctx.fillRect(mp.x, mp.y, mp.w, 4);
+      }
+
+      for (const pool of lvl.pools || []) {
+        ctx.fillStyle = pool.color;
+        ctx.globalAlpha = 0.72;
+        ctx.fillRect(pool.x, pool.y, pool.w, pool.h);
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.fillStyle = plateActive ? "#22c55e" : "#f59e0b";
+      ctx.fillRect(lvl.switchPlate.x, lvl.switchPlate.y, lvl.switchPlate.w, lvl.switchPlate.h);
+
+      const doorY = plateActive ? lvl.door.openY : lvl.door.y;
+      ctx.fillStyle = plateActive ? "#4ade80" : "#e11d48";
+      ctx.fillRect(lvl.door.x, doorY, lvl.door.w, lvl.door.h);
+
+      for (const s of lvl.stars) {
+        if (s.collected) continue;
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 12, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      drawCharacter("emre", nowMs);
+      drawCharacter("aleyna", nowMs);
+
+      // Yakınlaşınca otomatik kalp parıltısı
+      const dist = Math.hypot(
+        state.players.emre.x - state.players.aleyna.x,
+        state.players.emre.y - state.players.aleyna.y
+      );
+      if (dist < 85 && Math.random() < 0.04) {
+        state.hearts.push({
+          x: (state.players.emre.x + state.players.aleyna.x) / 2 + 24,
+          y: Math.min(state.players.emre.y, state.players.aleyna.y) - 10,
+          life: 0.9
+        });
+      }
+
+      for (const h of state.hearts) {
+        ctx.globalAlpha = Math.max(0, h.life);
+        ctx.fillStyle = "#f472b6";
+        ctx.font = "bold 24px sans-serif";
+        ctx.fillText("♥", h.x - 10, h.y);
+      }
       ctx.globalAlpha = 1;
+
+      if (state.levelTransitionLock <= 0 && !document.getElementById("dialogueBox").classList.contains("active")) {
+        const doorBox = { x: lvl.door.x - 14, y: doorY, w: lvl.door.w + 28, h: lvl.door.h };
+        if (plateActive && rectsOverlap(state.players.emre, doorBox) && rectsOverlap(state.players.aleyna, doorBox)) {
+          state.levelTransitionLock = 2.0;
+          openDialogue(lvl.outro || [{ speaker: "emre", text: "Bölüm tamamlandı!" }], true);
+        }
+      }
     }
 
-    function render() {
-      ctx.save();
-      if (shakeTime > 0) ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
-      drawBackground();
-      drawLevel();
-      drawCharacter(emre);
-      drawCharacter(aleyna);
-      drawParticles();
-      ctx.restore();
-    }
+    let lastTime = performance.now();
+    function loop(nowMs) {
+      const dt = Math.min(0.05, (nowMs - lastTime) / 1000);
+      lastTime = nowMs;
+      if (state.levelTransitionLock > 0) state.levelTransitionLock = Math.max(0, state.levelTransitionLock - dt);
 
-    function loop() {
-      update();
-      render();
+      stepMovingPlatform(dt);
+
+      if (state.mode === "firebase") {
+        const otherRole = state.myRole === "emre" ? "aleyna" : "emre";
+        stepPlayer(state.myRole, dt, true);
+        stepPlayer(otherRole, dt, false);
+        syncMyPlayer(nowMs);
+      } else {
+        const controlled = state.activeControlRole;
+        const other = controlled === "emre" ? "aleyna" : "emre";
+        stepPlayer(controlled, dt, true);
+        stepPlayer(other, dt, false);
+      }
+
+      for (let i = state.hearts.length - 1; i >= 0; i--) {
+        state.hearts[i].y -= 48 * dt;
+        state.hearts[i].life -= dt;
+        if (state.hearts[i].life <= 0) state.hearts[i].splice ? null : null;
+        if (state.hearts[i].life <= 0) state.hearts.splice(i, 1);
+      }
+
+      render(nowMs);
       requestAnimationFrame(loop);
     }
 
-    window.onload = function () {
-      loop();
-    };
+    updateConnUI(false, "DEMO");
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
