@@ -61,7 +61,6 @@
       image-rendering: crisp-edges;
     }
 
-    /* Üst HUD */
     .hud {
       position: fixed;
       top: max(10px, env(safe-area-inset-top));
@@ -127,7 +126,6 @@
     .icon-btn.accent-emre { border-color: rgba(56, 189, 248, 0.55); color: #bae6fd; }
     .icon-btn.accent-aleyna { border-color: rgba(244, 114, 182, 0.55); color: #fbcfe8; }
 
-    /* Dokunmatik Yatay Kontroller */
     .controls {
       position: fixed;
       left: max(14px, env(safe-area-inset-left));
@@ -199,7 +197,6 @@
       border-color: rgba(244, 114, 182, 0.75);
     }
 
-    /* Diyalog Kutusu */
     .dialogue-box {
       position: fixed;
       left: 50%;
@@ -246,7 +243,6 @@
       margin-top: 2px;
     }
 
-    /* Lobi & Menü */
     .overlay {
       position: fixed;
       inset: 0;
@@ -435,7 +431,6 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Dikey ekranda yatay uyarısı */
     .rotate-hint {
       position: fixed;
       inset: 0;
@@ -560,7 +555,7 @@
 
   <script>
     // =========================================================================
-    // 1. SPRITE YÜKLEME (./erkek/ ve ./kiz/ tekil PNG kareler + güvenli fallback)
+    // 1. KARAKTER SPRITE YÜKLEME (./erkek/ ve ./kiz/ tekil PNG kareler)
     // =========================================================================
     const SPRITE_CONFIG = {
       useExternalSprites: true,
@@ -615,7 +610,65 @@
     }
 
     // =========================================================================
-    // 2. HAFİF WEB AUDIO SES EFEKTLERİ
+    // 2. ÇEKİRDEK DÜNYA GÖRSELLERİ (1. Zorunlu Çekirdek Görseller)
+    // =========================================================================
+    const WORLD_CONFIG = {
+      useExternalWorld: true,
+      base: "./assets/world",
+      starFrames: 4,
+      starFps: 8
+    };
+
+    function loadImageSafe(src, fallbackSrc = null) {
+      const img = new Image();
+      let triedFallback = false;
+      img.onerror = () => {
+        if (fallbackSrc && !triedFallback) {
+          triedFallback = true;
+          img.src = fallbackSrc;
+        }
+      };
+      img.src = src;
+      return img;
+    }
+
+    const worldSprites = {
+      platformStatic: null,
+      platformMoving: null,
+      doorClosed: null,
+      doorOpen: null,
+      switchOff: null,
+      switchOn: null,
+      stars: []
+    };
+
+    if (WORLD_CONFIG.useExternalWorld) {
+      const b = WORLD_CONFIG.base;
+      worldSprites.platformStatic = loadImageSafe(`${b}/platform_static.png`);
+      worldSprites.platformMoving = loadImageSafe(`${b}/platform_moving.png`);
+      worldSprites.doorClosed = loadImageSafe(`${b}/door_closed.png`);
+      worldSprites.doorOpen = loadImageSafe(`${b}/door_open.png`);
+      worldSprites.switchOff = loadImageSafe(`${b}/switch_off.png`);
+      worldSprites.switchOn = loadImageSafe(`${b}/switch_on.png`);
+      for (let i = 0; i < WORLD_CONFIG.starFrames; i++) {
+        worldSprites.stars.push(loadImageSafe(`${b}/star_${i}.png`, `${b}/star.png`));
+      }
+    }
+
+    function isImgReady(img) {
+      return Boolean(img && img.complete && img.naturalWidth > 0);
+    }
+
+    function getStarFrame(nowMs) {
+      const list = worldSprites.stars;
+      if (!list.length) return null;
+      const idx = Math.floor(nowMs / (1000 / WORLD_CONFIG.starFps)) % list.length;
+      if (isImgReady(list[idx])) return list[idx];
+      return list.find(isImgReady) || null;
+    }
+
+    // =========================================================================
+    // 3. HAFİF WEB AUDIO SES EFEKTLERİ
     // =========================================================================
     const audio = {
       enabled: true,
@@ -640,7 +693,7 @@
     };
 
     // =========================================================================
-    // 3. FIREBASE REALTIME DATABASE
+    // 4. FIREBASE REALTIME DATABASE
     // =========================================================================
     const FIREBASE_CONFIG = {
       apiKey: "",
@@ -660,7 +713,7 @@
     }
 
     // =========================================================================
-    // 4. BÖLÜMLER & SAHNE DEKORU
+    // 5. BÖLÜMLER & SAHNE DEKORU
     // =========================================================================
     const LEVELS = [
       {
@@ -745,7 +798,7 @@
     ];
 
     // =========================================================================
-    // 5. DURUM & UI YARDIMCILARI
+    // 6. DURUM & UI YARDIMCILARI
     // =========================================================================
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
@@ -866,7 +919,7 @@
     });
 
     // =========================================================================
-    // 6. FIREBASE ODA SENKRONU
+    // 7. FIREBASE ODA SENKRONU
     // =========================================================================
     function detachRoom() {
       if (state.roomRef) {
@@ -963,7 +1016,7 @@
     }
 
     // =========================================================================
-    // 7. KONTROLLER & LOBİ ETKİLEŞİMLERİ
+    // 8. KONTROLLER & LOBİ ETKİLEŞİMLERİ
     // =========================================================================
     function bindHold(id, cb) {
       const el = document.getElementById(id);
@@ -986,7 +1039,6 @@
       state.input.specialPressed = true;
     });
 
-    // Opsiyonel masaüstü test desteği
     window.addEventListener("keydown", (e) => {
       if (e.key === "ArrowLeft") state.input.left = true;
       if (e.key === "ArrowRight") state.input.right = true;
@@ -1059,7 +1111,7 @@
     });
 
     // =========================================================================
-    // 8. FİZİK & ZENGİN SAHNE ÇİZİMİ
+    // 9. FİZİK & ÇİZİM
     // =========================================================================
     function rectsOverlap(a, b) {
       return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -1184,7 +1236,7 @@
       }
     }
 
-    function drawBackground(lvl, nowMs, dt) {
+    function drawBackground(lvl, dt) {
       const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
       grad.addColorStop(0, lvl.sky[0]);
       grad.addColorStop(0.55, lvl.sky[1]);
@@ -1192,7 +1244,6 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Ay / Gün ışığı
       ctx.save();
       ctx.fillStyle = "rgba(254, 240, 138, 0.16)";
       ctx.beginPath();
@@ -1204,7 +1255,6 @@
       ctx.fill();
       ctx.restore();
 
-      // Uzak tepeler
       ctx.fillStyle = "rgba(9, 13, 24, 0.45)";
       ctx.beginPath();
       ctx.moveTo(0, 610);
@@ -1215,7 +1265,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Bulutlar
       ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
       for (const c of CLOUDS) {
         c.x += c.speed * dt;
@@ -1226,11 +1275,32 @@
       }
     }
 
+    function drawTiledPlatform(plat) {
+      const tex = worldSprites.platformStatic;
+      if (WORLD_CONFIG.useExternalWorld && isImgReady(tex)) {
+        const tileW = Math.max(24, Math.min(plat.h, 48));
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(plat.x, plat.y, plat.w, plat.h);
+        ctx.clip();
+        for (let x = plat.x; x < plat.x + plat.w; x += tileW) {
+          for (let y = plat.y; y < plat.y + plat.h; y += tileW) {
+            ctx.drawImage(tex, x, y, tileW, tileW);
+          }
+        }
+        ctx.restore();
+        return;
+      }
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(plat.x, plat.y, plat.w, 8);
+    }
+
     function drawCharacter(role, nowMs) {
       const p = state.players[role];
       const isActive = state.mode === "demo" ? state.activeControlRole === role : state.myRole === role;
 
-      // Ayak altı gölge
       ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
       ctx.beginPath();
       ctx.ellipse(p.x + p.w / 2, p.y + p.h + 2, 24, 6, 0, 0, Math.PI * 2);
@@ -1248,7 +1318,6 @@
       }
       ctx.restore();
 
-      // İsim etiketi + aktif göstergesi
       const label = role === "emre" ? "EMRE" : "ALEYNA";
       ctx.font = "800 11px ui-rounded, sans-serif";
       ctx.textAlign = "center";
@@ -1269,28 +1338,24 @@
         rectsOverlap(state.players.emre, lvl.switchPlate) ||
         rectsOverlap(state.players.aleyna, lvl.switchPlate);
 
-      // Platformlar
       for (const plat of lvl.platforms) {
-        ctx.fillStyle = "#1e293b";
-        ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
-        ctx.fillStyle = "#22c55e";
-        ctx.fillRect(plat.x, plat.y, plat.w, 8);
-        ctx.fillStyle = "rgba(255,255,255,0.12)";
-        ctx.fillRect(plat.x, plat.y + 8, plat.w, 3);
+        drawTiledPlatform(plat);
       }
 
-      // Hareketli platform
       if (lvl.movingPlatform) {
         const mp = lvl.movingPlatform;
-        ctx.fillStyle = "#0369a1";
-        ctx.beginPath();
-        ctx.roundRect(mp.x, mp.y, mp.w, mp.h, 8);
-        ctx.fill();
-        ctx.fillStyle = "#7dd3fc";
-        ctx.fillRect(mp.x + 8, mp.y + 3, mp.w - 16, 4);
+        if (WORLD_CONFIG.useExternalWorld && isImgReady(worldSprites.platformMoving)) {
+          ctx.drawImage(worldSprites.platformMoving, mp.x, mp.y - 4, mp.w, mp.h + 8);
+        } else {
+          ctx.fillStyle = "#0369a1";
+          ctx.beginPath();
+          ctx.roundRect(mp.x, mp.y, mp.w, mp.h, 8);
+          ctx.fill();
+          ctx.fillStyle = "#7dd3fc";
+          ctx.fillRect(mp.x + 8, mp.y + 3, mp.w - 16, 4);
+        }
       }
 
-      // Havuzlar
       for (const pool of lvl.pools || []) {
         const wave = Math.sin(nowMs * 0.006) * 2.5;
         ctx.fillStyle = pool.color;
@@ -1302,43 +1367,58 @@
       }
 
       // Basınç plakası
-      ctx.fillStyle = plateActive ? "#22c55e" : "#f59e0b";
-      ctx.beginPath();
-      ctx.roundRect(lvl.switchPlate.x, lvl.switchPlate.y + (plateActive ? 5 : 0), lvl.switchPlate.w, lvl.switchPlate.h, 6);
-      ctx.fill();
+      const sw = lvl.switchPlate;
+      const switchImg = plateActive ? worldSprites.switchOn : worldSprites.switchOff;
+      if (WORLD_CONFIG.useExternalWorld && isImgReady(switchImg)) {
+        ctx.drawImage(switchImg, sw.x - 4, sw.y - 8, sw.w + 8, sw.h + 12);
+      } else {
+        ctx.fillStyle = plateActive ? "#22c55e" : "#f59e0b";
+        ctx.beginPath();
+        ctx.roundRect(sw.x, sw.y + (plateActive ? 5 : 0), sw.w, sw.h, 6);
+        ctx.fill();
+      }
 
       // Kapı
       const doorY = plateActive ? lvl.door.openY : lvl.door.y;
-      ctx.save();
-      ctx.shadowColor = plateActive ? "rgba(74, 222, 128, 0.55)" : "rgba(244, 63, 94, 0.4)";
-      ctx.shadowBlur = 18;
-      ctx.fillStyle = plateActive ? "#22c55e" : "#e11d48";
-      ctx.beginPath();
-      ctx.roundRect(lvl.door.x, doorY, lvl.door.w, lvl.door.h, [18, 18, 4, 4]);
-      ctx.fill();
-      ctx.restore();
+      const doorImg = plateActive ? worldSprites.doorOpen : worldSprites.doorClosed;
+      if (WORLD_CONFIG.useExternalWorld && isImgReady(doorImg)) {
+        ctx.drawImage(doorImg, lvl.door.x - 8, doorY - 8, lvl.door.w + 16, lvl.door.h + 8);
+      } else {
+        ctx.save();
+        ctx.shadowColor = plateActive ? "rgba(74, 222, 128, 0.55)" : "rgba(244, 63, 94, 0.4)";
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = plateActive ? "#22c55e" : "#e11d48";
+        ctx.beginPath();
+        ctx.roundRect(lvl.door.x, doorY, lvl.door.w, lvl.door.h, [18, 18, 4, 4]);
+        ctx.fill();
+        ctx.restore();
+      }
 
       // Yıldızlar
+      const starImg = WORLD_CONFIG.useExternalWorld ? getStarFrame(nowMs) : null;
       for (const s of lvl.stars) {
         if (s.collected) continue;
         const bob = Math.sin(nowMs * 0.005 + s.x) * 5;
-        ctx.save();
-        ctx.translate(s.x, s.y + bob);
-        ctx.fillStyle = "rgba(251, 191, 36, 0.25)";
-        ctx.beginPath();
-        ctx.arc(0, 0, 18, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#fbbf24";
-        ctx.beginPath();
-        ctx.arc(0, 0, 10, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        if (starImg) {
+          ctx.drawImage(starImg, s.x - 20, s.y + bob - 20, 40, 40);
+        } else {
+          ctx.save();
+          ctx.translate(s.x, s.y + bob);
+          ctx.fillStyle = "rgba(251, 191, 36, 0.25)";
+          ctx.beginPath();
+          ctx.arc(0, 0, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#fbbf24";
+          ctx.beginPath();
+          ctx.arc(0, 0, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
       }
 
       drawCharacter("emre", nowMs);
       drawCharacter("aleyna", nowMs);
 
-      // Yakınlaşınca kalp efekti
       const dist = Math.hypot(
         state.players.emre.x - state.players.aleyna.x,
         state.players.emre.y - state.players.aleyna.y
