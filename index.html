@@ -8,10 +8,10 @@
   <title>Emre &amp; Aleyna — Co-op Pixel Platformer</title>
   <style>
     :root {
-      --bg-0: #070b14;
+      --bg-0: #060913;
       --bg-1: #0f172a;
-      --glass: rgba(13, 19, 34, 0.78);
-      --glass-strong: rgba(10, 15, 28, 0.92);
+      --glass: rgba(13, 19, 34, 0.8);
+      --glass-strong: rgba(10, 15, 28, 0.94);
       --line: rgba(255, 255, 255, 0.14);
       --line-soft: rgba(255, 255, 255, 0.08);
       --emre: #38bdf8;
@@ -50,7 +50,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 20%, #1e293b 0%, #070b14 75%);
+      background: var(--bg-0);
+      overflow: hidden;
     }
 
     canvas#gameCanvas {
@@ -152,7 +153,7 @@
       height: 74px;
       border-radius: 24px;
       border: 1.5px solid rgba(255, 255, 255, 0.22);
-      background: linear-gradient(180deg, rgba(30, 41, 59, 0.82), rgba(15, 23, 42, 0.88));
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.84), rgba(15, 23, 42, 0.9));
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       color: #fff;
@@ -185,7 +186,7 @@
       width: 86px;
       height: 86px;
       border-radius: 30px;
-      background: linear-gradient(180deg, rgba(251, 191, 36, 0.32), rgba(217, 119, 6, 0.28));
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.34), rgba(217, 119, 6, 0.3));
       border-color: rgba(251, 191, 36, 0.72);
     }
 
@@ -193,7 +194,7 @@
       width: 70px;
       height: 70px;
       border-radius: 24px;
-      background: linear-gradient(180deg, rgba(244, 114, 182, 0.34), rgba(219, 39, 119, 0.28));
+      background: linear-gradient(180deg, rgba(244, 114, 182, 0.36), rgba(219, 39, 119, 0.3));
       border-color: rgba(244, 114, 182, 0.75);
     }
 
@@ -230,18 +231,8 @@
     .dialogue-speaker.emre { color: var(--emre); }
     .dialogue-speaker.aleyna { color: var(--aleyna); }
 
-    .dialogue-text {
-      font-size: 14px;
-      line-height: 1.48;
-      color: var(--text);
-    }
-
-    .dialogue-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 2px;
-    }
+    .dialogue-text { font-size: 14px; line-height: 1.48; color: var(--text); }
+    .dialogue-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
 
     .overlay {
       position: fixed;
@@ -269,35 +260,16 @@
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
     }
 
-    .title-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
+    .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .card h1 {
       margin: 0;
       font-size: clamp(22px, 3.6vw, 30px);
-      letter-spacing: -0.01em;
       background: linear-gradient(90deg, var(--emre), #fff 50%, var(--aleyna));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-
-    .subtitle {
-      margin: 4px 0 16px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-    }
+    .subtitle { margin: 4px 0 16px; color: var(--muted); font-size: 13px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
 
     .role-card {
       border: 1.5px solid var(--line);
@@ -310,8 +282,6 @@
       gap: 12px;
       transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
-
-    .role-card:active { transform: scale(0.98); }
 
     .role-card.selected.emre {
       border-color: var(--emre);
@@ -336,18 +306,8 @@
       padding: 4px;
     }
 
-    .room-panel {
-      background: rgba(2, 6, 23, 0.55);
-      border: 1px solid var(--line-soft);
-      border-radius: 18px;
-      padding: 14px;
-    }
-
-    .room-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+    .room-panel { background: rgba(2, 6, 23, 0.55); border: 1px solid var(--line-soft); border-radius: 18px; padding: 14px; }
+    .room-row { display: flex; flex-wrap: wrap; gap: 10px; }
 
     input.code-input {
       flex: 1 1 130px;
@@ -364,8 +324,6 @@
       outline: none;
     }
 
-    input.code-input:focus { border-color: var(--gold); }
-
     .btn {
       border: 0;
       border-radius: 14px;
@@ -376,42 +334,15 @@
       cursor: pointer;
       color: #070b14;
       background: var(--gold);
-      transition: transform 0.1s ease, filter 0.15s ease;
     }
 
-    .btn:active { transform: scale(0.96); }
     .btn.online { background: var(--ok); }
-    .btn.secondary {
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--text);
-      border: 1px solid var(--line);
-    }
+    .btn.secondary { background: rgba(255, 255, 255, 0.1); color: var(--text); border: 1px solid var(--line); }
 
-    .meta-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
+    .meta-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .badges { display: flex; gap: 8px; flex-wrap: wrap; }
-    .badge {
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--line-soft);
-    }
-
-    .status-line {
-      font-size: 12px;
-      color: var(--muted);
-      min-height: 18px;
-      margin-top: 8px;
-    }
+    .badge { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line-soft); }
+    .status-line { font-size: 12px; color: var(--muted); min-height: 18px; margin-top: 8px; }
 
     .toast {
       position: fixed;
@@ -453,7 +384,6 @@
 <body>
   <div id="app">
     <canvas id="gameCanvas" width="1280" height="720"></canvas>
-
     <div class="toast" id="toast">Kopyalandı</div>
 
     <div class="hud">
@@ -528,11 +458,10 @@
             <button class="btn secondary" id="btnCopyCode" type="button">Kodu Kopyala</button>
             <button class="btn secondary" id="btnDemoStart" type="button">Demo Başlat</button>
           </div>
-
           <div class="meta-row">
             <div class="badges">
-              <span class="badge" id="badgeEmre">Emre: Bekleniyor</span>
-              <span class="badge" id="badgeAleyna">Aleyna: Bekleniyor</span>
+              <span class="badge" id="badgeEmre">Emre: Hazır</span>
+              <span class="badge" id="badgeAleyna">Aleyna: Hazır</span>
             </div>
             <div class="status-line" id="lobbyStatus" style="margin:0;">Hazır.</div>
           </div>
@@ -543,9 +472,7 @@
     <div class="rotate-hint show" id="rotateHint">
       <div style="font-size: 42px;">📱↻</div>
       <div style="font-size: 18px; font-weight: 800;">Telefonu Yatay Çevir</div>
-      <div style="font-size: 13px; color: var(--muted); max-width: 280px;">
-        Sahne ve dokunmatik butonlar yatay düzende en rahat çalışır.
-      </div>
+      <div style="font-size: 13px; color: var(--muted); max-width: 280px;">Sahne ve dokunmatik butonlar yatay düzende en rahat çalışır.</div>
       <button class="btn secondary" id="btnDismissRotate" type="button">Dikey Devam Et</button>
     </div>
   </div>
@@ -555,7 +482,7 @@
 
   <script>
     // =========================================================================
-    // 1. KARAKTER SPRITE YÜKLEME (./erkek/ ve ./kiz/ tekil PNG kareler)
+    // 1. KARAKTER SPRITE YÜKLEME
     // =========================================================================
     const SPRITE_CONFIG = {
       useExternalSprites: true,
@@ -602,15 +529,11 @@
       const idx = Math.floor(timeMs / (1000 / fps));
       const roleMap = spriteFrames[role];
       if (!roleMap) return null;
-      return (
-        pickReadyFrame(roleMap[animKey], idx) ||
-        pickReadyFrame(roleMap.idle, idx) ||
-        pickReadyFrame(roleMap.walk, idx)
-      );
+      return pickReadyFrame(roleMap[animKey], idx) || pickReadyFrame(roleMap.idle, idx) || pickReadyFrame(roleMap.walk, idx);
     }
 
     // =========================================================================
-    // 2. ÇEKİRDEK DÜNYA GÖRSELLERİ (1. Zorunlu Çekirdek Görseller)
+    // 2. ÇEKİRDEK DÜNYA GÖRSELLERİ
     // =========================================================================
     const WORLD_CONFIG = {
       useExternalWorld: true,
@@ -668,7 +591,7 @@
     }
 
     // =========================================================================
-    // 3. HAFİF WEB AUDIO SES EFEKTLERİ
+    // 3. SES & FIREBASE
     // =========================================================================
     const audio = {
       enabled: true,
@@ -692,17 +615,7 @@
       }
     };
 
-    // =========================================================================
-    // 4. FIREBASE REALTIME DATABASE
-    // =========================================================================
-    const FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      databaseURL: "",
-      projectId: "",
-      appId: ""
-    };
-
+    const FIREBASE_CONFIG = { apiKey: "", authDomain: "", databaseURL: "", projectId: "", appId: "" };
     let db = null;
     function initFirebase() {
       if (db) return true;
@@ -713,27 +626,27 @@
     }
 
     // =========================================================================
-    // 5. BÖLÜMLER & SAHNE DEKORU
+    // 4. BÖLÜMLER
     // =========================================================================
     const LEVELS = [
       {
         name: "Bölüm 1: İlk Buluşma",
-        sky: ["#0b132b", "#1c2541", "#3a506b"],
-        spawn: { emre: { x: 110, y: 500 }, aleyna: { x: 190, y: 500 } },
+        sky: ["#0b132b", "#1c2541", "#2c3e5e"],
+        spawn: { emre: { x: 110, y: 500 }, aleyna: { x: 215, y: 500 } },
         platforms: [
           { x: 0, y: 610, w: 1280, h: 110 },
-          { x: 340, y: 495, w: 250, h: 24 },
-          { x: 690, y: 395, w: 260, h: 24 },
-          { x: 980, y: 505, w: 240, h: 24 }
+          { x: 340, y: 495, w: 250, h: 28 },
+          { x: 690, y: 395, w: 260, h: 28 },
+          { x: 980, y: 505, w: 240, h: 28 }
         ],
-        movingPlatform: { x: 590, y: 540, w: 110, h: 20, minX: 560, maxX: 760, speed: 70, dir: 1 },
+        movingPlatform: { x: 590, y: 540, w: 130, h: 24, minX: 550, maxX: 760, speed: 70, dir: 1 },
         pools: [{ x: 430, y: 596, w: 140, h: 14, color: "#0ea5e9" }],
-        switchPlate: { x: 445, y: 479, w: 62, h: 16 },
-        door: { x: 1135, y: 385, w: 68, h: 120, openY: 260 },
+        switchPlate: { x: 445, y: 475, w: 64, h: 20 },
+        door: { x: 1135, y: 385, w: 72, h: 120, openY: 260 },
         stars: [
-          { x: 475, y: 430, collected: false },
-          { x: 820, y: 335, collected: false },
-          { x: 1095, y: 445, collected: false }
+          { x: 475, y: 425, collected: false },
+          { x: 820, y: 330, collected: false },
+          { x: 1095, y: 440, collected: false }
         ],
         intro: [
           { speaker: "emre", text: "Aleyna, kapı kapalı. Sen yukarı çık, ben plakaya basayım!" },
@@ -744,49 +657,43 @@
       {
         name: "Bölüm 2: Köprü",
         sky: ["#16122b", "#2d1e4f", "#5b2c6f"],
-        spawn: { emre: { x: 90, y: 500 }, aleyna: { x: 165, y: 500 } },
+        spawn: { emre: { x: 90, y: 500 }, aleyna: { x: 185, y: 500 } },
         platforms: [
           { x: 0, y: 610, w: 430, h: 110 },
           { x: 850, y: 610, w: 430, h: 110 },
-          { x: 495, y: 465, w: 290, h: 24 }
+          { x: 495, y: 465, w: 290, h: 28 }
         ],
-        movingPlatform: { x: 430, y: 560, w: 120, h: 20, minX: 410, maxX: 740, speed: 95, dir: 1 },
+        movingPlatform: { x: 430, y: 560, w: 130, h: 24, minX: 410, maxX: 740, speed: 95, dir: 1 },
         pools: [{ x: 890, y: 596, w: 120, h: 14, color: "#ec4899" }],
-        switchPlate: { x: 610, y: 449, w: 62, h: 16 },
-        door: { x: 1085, y: 490, w: 68, h: 120, openY: 365 },
+        switchPlate: { x: 610, y: 445, w: 64, h: 20 },
+        door: { x: 1085, y: 490, w: 72, h: 120, openY: 365 },
         stars: [
           { x: 640, y: 395, collected: false },
           { x: 950, y: 540, collected: false }
         ],
-        intro: [
-          { speaker: "aleyna", text: "Hareketli zemini yakalayıp ortadaki plakaya basalım." },
-          { speaker: "emre", text: "Seninleyken her zıplama kolay." }
-        ],
+        intro: [{ speaker: "aleyna", text: "Hareketli zemini yakalayıp ortadaki plakaya basalım." }],
         outro: [{ speaker: "aleyna", text: "Son bölüme yaklaştık!" }]
       },
       {
         name: "Bölüm 3: Gün Batımı",
         sky: ["#1f1126", "#5c2751", "#c85a53"],
-        spawn: { emre: { x: 85, y: 500 }, aleyna: { x: 160, y: 500 } },
+        spawn: { emre: { x: 85, y: 500 }, aleyna: { x: 180, y: 500 } },
         platforms: [
           { x: 0, y: 610, w: 1280, h: 110 },
-          { x: 290, y: 505, w: 190, h: 24 },
-          { x: 550, y: 395, w: 190, h: 24 },
-          { x: 810, y: 495, w: 190, h: 24 }
+          { x: 290, y: 505, w: 190, h: 28 },
+          { x: 550, y: 395, w: 190, h: 28 },
+          { x: 810, y: 495, w: 190, h: 28 }
         ],
-        movingPlatform: { x: 480, y: 455, w: 100, h: 20, minX: 470, maxX: 760, speed: 85, dir: 1 },
+        movingPlatform: { x: 480, y: 455, w: 120, h: 24, minX: 470, maxX: 760, speed: 85, dir: 1 },
         pools: [{ x: 610, y: 596, w: 160, h: 14, color: "#a855f7" }],
-        switchPlate: { x: 615, y: 379, w: 62, h: 16 },
-        door: { x: 1135, y: 490, w: 68, h: 120, openY: 365 },
+        switchPlate: { x: 615, y: 375, w: 64, h: 20 },
+        door: { x: 1135, y: 490, w: 72, h: 120, openY: 365 },
         stars: [
           { x: 385, y: 445, collected: false },
           { x: 645, y: 335, collected: false },
           { x: 905, y: 435, collected: false }
         ],
-        intro: [
-          { speaker: "emre", text: "Son kapıdayız. İkimiz birden girince hikâye tamamlanıyor." },
-          { speaker: "aleyna", text: "Haydi ♥" }
-        ],
+        intro: [{ speaker: "emre", text: "Son kapıdayız. İkimiz birden girince hikâye tamamlanıyor." }],
         outro: [{ speaker: "emre", text: "Tebrikler! Tüm bölümleri birlikte tamamladınız ♥" }]
       }
     ];
@@ -798,7 +705,7 @@
     ];
 
     // =========================================================================
-    // 6. DURUM & UI YARDIMCILARI
+    // 5. DURUM & UI
     // =========================================================================
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
@@ -817,7 +724,7 @@
       levelTransitionLock: 0,
       players: {
         emre:   { x: 110, y: 500, vx: 0, vy: 0, w: 56, h: 72, facing: 1, grounded: false, anim: "idle", specialTimer: 0, targetX: 110, targetY: 500, online: false },
-        aleyna: { x: 190, y: 500, vx: 0, vy: 0, w: 56, h: 72, facing: 1, grounded: false, anim: "idle", specialTimer: 0, targetX: 190, targetY: 500, online: false }
+        aleyna: { x: 215, y: 500, vx: 0, vy: 0, w: 56, h: 72, facing: 1, grounded: false, anim: "idle", specialTimer: 0, targetX: 215, targetY: 500, online: false }
       },
       input: { left: false, right: false, jumpPressed: false, specialPressed: false },
       roomRef: null,
@@ -909,23 +816,11 @@
       box.classList.add("active");
     }
 
-    document.getElementById("btnNextDialogue").addEventListener("click", () => {
-      state.dialogueIndex += 1;
-      updateDialogueUI();
-    });
-    document.getElementById("btnSkipDialogue").addEventListener("click", () => {
-      state.dialogueIndex = state.dialogueQueue.length;
-      updateDialogueUI();
-    });
+    document.getElementById("btnNextDialogue").addEventListener("click", () => { state.dialogueIndex += 1; updateDialogueUI(); });
+    document.getElementById("btnSkipDialogue").addEventListener("click", () => { state.dialogueIndex = state.dialogueQueue.length; updateDialogueUI(); });
 
-    // =========================================================================
-    // 7. FIREBASE ODA SENKRONU
-    // =========================================================================
     function detachRoom() {
-      if (state.roomRef) {
-        state.roomRef.off();
-        state.roomRef = null;
-      }
+      if (state.roomRef) { state.roomRef.off(); state.roomRef = null; }
       state.players.emre.online = false;
       state.players.aleyna.online = false;
     }
@@ -948,7 +843,6 @@
         startDemo(code);
         return;
       }
-
       state.mode = "firebase";
       state.roomCode = code;
       const roomRef = db.ref(`rooms/${code}`);
@@ -956,18 +850,8 @@
 
       const myRef = roomRef.child(`players/${state.myRole}`);
       myRef.onDisconnect().remove();
-      myRef.set({
-        x: LEVELS[0].spawn[state.myRole].x,
-        y: LEVELS[0].spawn[state.myRole].y,
-        facing: 1,
-        anim: "idle",
-        online: true,
-        updatedAt: Date.now()
-      });
-
-      if (isHost) {
-        roomRef.child("meta").set({ levelIndex: 0, createdAt: Date.now() });
-      }
+      myRef.set({ x: LEVELS[0].spawn[state.myRole].x, y: LEVELS[0].spawn[state.myRole].y, facing: 1, anim: "idle", online: true, updatedAt: Date.now() });
+      if (isHost) roomRef.child("meta").set({ levelIndex: 0, createdAt: Date.now() });
 
       roomRef.child("players").on("value", (snap) => {
         const val = snap.val() || {};
@@ -1005,19 +889,9 @@
       if (state.mode !== "firebase" || !state.roomRef || nowMs - state.lastSync < 60) return;
       state.lastSync = nowMs;
       const p = state.players[state.myRole];
-      state.roomRef.child(`players/${state.myRole}`).update({
-        x: Math.round(p.x),
-        y: Math.round(p.y),
-        facing: p.facing,
-        anim: p.anim,
-        online: true,
-        updatedAt: Date.now()
-      });
+      state.roomRef.child(`players/${state.myRole}`).update({ x: Math.round(p.x), y: Math.round(p.y), facing: p.facing, anim: p.anim, online: true, updatedAt: Date.now() });
     }
 
-    // =========================================================================
-    // 8. KONTROLLER & LOBİ ETKİLEŞİMLERİ
-    // =========================================================================
     function bindHold(id, cb) {
       const el = document.getElementById(id);
       const down = (e) => { e.preventDefault(); el.classList.add("pressed"); cb(true); };
@@ -1030,14 +904,8 @@
 
     bindHold("btnLeft", (v) => (state.input.left = v));
     bindHold("btnRight", (v) => (state.input.right = v));
-    document.getElementById("btnJump").addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      state.input.jumpPressed = true;
-    });
-    document.getElementById("btnSpecial").addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      state.input.specialPressed = true;
-    });
+    document.getElementById("btnJump").addEventListener("pointerdown", (e) => { e.preventDefault(); state.input.jumpPressed = true; });
+    document.getElementById("btnSpecial").addEventListener("pointerdown", (e) => { e.preventDefault(); state.input.specialPressed = true; });
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "ArrowLeft") state.input.left = true;
@@ -1059,59 +927,19 @@
     }
     document.getElementById("pickEmre").addEventListener("click", () => selectRole("emre"));
     document.getElementById("pickAleyna").addEventListener("click", () => selectRole("aleyna"));
-
-    document.getElementById("btnSwitchControl").addEventListener("click", () => {
-      state.activeControlRole = state.activeControlRole === "emre" ? "aleyna" : "emre";
-      updateHud();
-    });
-
-    document.getElementById("btnSound").addEventListener("click", (e) => {
-      audio.enabled = !audio.enabled;
-      e.currentTarget.textContent = `Ses: ${audio.enabled ? "AÇIK" : "KAPALI"}`;
-    });
-
+    document.getElementById("btnSwitchControl").addEventListener("click", () => { state.activeControlRole = state.activeControlRole === "emre" ? "aleyna" : "emre"; updateHud(); });
+    document.getElementById("btnSound").addEventListener("click", (e) => { audio.enabled = !audio.enabled; e.currentTarget.textContent = `Ses: ${audio.enabled ? "AÇIK" : "KAPALI"}`; });
     document.getElementById("btnRestartLevel").addEventListener("click", () => loadLevel(state.levelIndex, true));
     document.getElementById("btnDemoStart").addEventListener("click", () => startDemo("DEMO"));
-
-    document.getElementById("btnCreateRoom").addEventListener("click", () => {
-      const code = String(Math.floor(1000 + Math.random() * 9000));
-      document.getElementById("roomCodeInput").value = code;
-      connectFirebaseRoom(code, true);
-    });
-
-    document.getElementById("btnJoinRoom").addEventListener("click", () => {
-      const code = (document.getElementById("roomCodeInput").value || "1234").trim().toUpperCase();
-      connectFirebaseRoom(code, false);
-    });
-
-    document.getElementById("btnCopyCode").addEventListener("click", async () => {
-      const code = (document.getElementById("roomCodeInput").value || state.roomCode).trim();
-      try { await navigator.clipboard.writeText(code); } catch (_) {}
-      showToast(`Kod: ${code}`);
-    });
-
-    document.getElementById("btnLobby").addEventListener("click", () => {
-      document.getElementById("lobbyOverlay").classList.remove("hidden");
-      document.getElementById("touchControls").classList.remove("active");
-    });
-
-    document.getElementById("btnFullscreen").addEventListener("click", async () => {
-      try {
-        if (!document.fullscreenElement) {
-          await document.documentElement.requestFullscreen();
-          if (screen.orientation?.lock) await screen.orientation.lock("landscape").catch(() => {});
-        } else {
-          await document.exitFullscreen();
-        }
-      } catch (_) {}
-    });
-
-    document.getElementById("btnDismissRotate").addEventListener("click", () => {
-      document.getElementById("rotateHint").classList.remove("show");
-    });
+    document.getElementById("btnCreateRoom").addEventListener("click", () => { const code = String(Math.floor(1000 + Math.random() * 9000)); document.getElementById("roomCodeInput").value = code; connectFirebaseRoom(code, true); });
+    document.getElementById("btnJoinRoom").addEventListener("click", () => { const code = (document.getElementById("roomCodeInput").value || "1234").trim().toUpperCase(); connectFirebaseRoom(code, false); });
+    document.getElementById("btnCopyCode").addEventListener("click", async () => { const code = (document.getElementById("roomCodeInput").value || state.roomCode).trim(); try { await navigator.clipboard.writeText(code); } catch (_) {} showToast(`Kod: ${code}`); });
+    document.getElementById("btnLobby").addEventListener("click", () => { document.getElementById("lobbyOverlay").classList.remove("hidden"); document.getElementById("touchControls").classList.remove("active"); });
+    document.getElementById("btnFullscreen").addEventListener("click", async () => { try { if (!document.fullscreenElement) { await document.documentElement.requestFullscreen(); if (screen.orientation?.lock) await screen.orientation.lock("landscape").catch(() => {}); } else { await document.exitFullscreen(); } } catch (_) {} });
+    document.getElementById("btnDismissRotate").addEventListener("click", () => { document.getElementById("rotateHint").classList.remove("show"); });
 
     // =========================================================================
-    // 9. FİZİK & ÇİZİM
+    // 6. FİZİK & DÜZELTİLMİŞ ÇİZİM
     // =========================================================================
     function rectsOverlap(a, b) {
       return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -1133,7 +961,6 @@
       if (mp.x <= mp.minX) { mp.x = mp.minX; mp.dir = 1; }
       if (mp.x + mp.w >= mp.maxX) { mp.x = mp.maxX - mp.w; mp.dir = -1; }
       const dx = mp.x - prevX;
-
       for (const role of ["emre", "aleyna"]) {
         const p = state.players[role];
         if (p.grounded && Math.abs((p.y + p.h) - mp.y) <= 4 && p.x + p.w > mp.x && p.x < mp.x + mp.w) {
@@ -1244,16 +1071,15 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      ctx.save();
-      ctx.fillStyle = "rgba(254, 240, 138, 0.16)";
+      // Yumuşak radyal ay ışığı
+      const moonGrad = ctx.createRadialGradient(1060, 130, 18, 1060, 130, 130);
+      moonGrad.addColorStop(0, "#fef9c3");
+      moonGrad.addColorStop(0.35, "rgba(254, 240, 138, 0.35)");
+      moonGrad.addColorStop(1, "rgba(254, 240, 138, 0)");
+      ctx.fillStyle = moonGrad;
       ctx.beginPath();
-      ctx.arc(1060, 130, 86, 0, Math.PI * 2);
+      ctx.arc(1060, 130, 130, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#fef9c3";
-      ctx.beginPath();
-      ctx.arc(1060, 130, 44, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
 
       ctx.fillStyle = "rgba(9, 13, 24, 0.45)";
       ctx.beginPath();
@@ -1278,15 +1104,16 @@
     function drawTiledPlatform(plat) {
       const tex = worldSprites.platformStatic;
       if (WORLD_CONFIG.useExternalWorld && isImgReady(tex)) {
-        const tileW = Math.max(24, Math.min(plat.h, 48));
+        const tileW = 64;
+        const tileH = Math.min(plat.h, 36);
         ctx.save();
         ctx.beginPath();
-        ctx.rect(plat.x, plat.y, plat.w, plat.h);
+        ctx.roundRect(plat.x, plat.y, plat.w, plat.h, 6);
         ctx.clip();
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
         for (let x = plat.x; x < plat.x + plat.w; x += tileW) {
-          for (let y = plat.y; y < plat.y + plat.h; y += tileW) {
-            ctx.drawImage(tex, x, y, tileW, tileW);
-          }
+          ctx.drawImage(tex, x, plat.y, tileW, tileH);
         }
         ctx.restore();
         return;
@@ -1301,6 +1128,7 @@
       const p = state.players[role];
       const isActive = state.mode === "demo" ? state.activeControlRole === role : state.myRole === role;
 
+      ctx.save();
       ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
       ctx.beginPath();
       ctx.ellipse(p.x + p.w / 2, p.y + p.h + 2, 24, 6, 0, 0, Math.PI * 2);
@@ -1322,55 +1150,56 @@
       ctx.font = "800 11px ui-rounded, sans-serif";
       ctx.textAlign = "center";
       const tw = ctx.measureText(label).width + 14;
-      ctx.fillStyle = isActive ? "rgba(15, 23, 42, 0.88)" : "rgba(15, 23, 42, 0.55)";
+      ctx.fillStyle = isActive ? "rgba(15, 23, 42, 0.9)" : "rgba(15, 23, 42, 0.62)";
       ctx.beginPath();
       ctx.roundRect(p.x + p.w / 2 - tw / 2, p.y - 30, tw, 18, 9);
       ctx.fill();
       ctx.fillStyle = role === "emre" ? "#38bdf8" : "#f472b6";
       ctx.fillText(label, p.x + p.w / 2, p.y - 17);
+      ctx.restore();
     }
 
     function render(nowMs, dt) {
       const lvl = LEVELS[state.levelIndex];
-      drawBackground(lvl, nowMs, dt);
+      drawBackground(lvl, dt);
 
       const plateActive =
         rectsOverlap(state.players.emre, lvl.switchPlate) ||
         rectsOverlap(state.players.aleyna, lvl.switchPlate);
 
-      for (const plat of lvl.platforms) {
-        drawTiledPlatform(plat);
-      }
+      for (const plat of lvl.platforms) drawTiledPlatform(plat);
 
       if (lvl.movingPlatform) {
         const mp = lvl.movingPlatform;
         if (WORLD_CONFIG.useExternalWorld && isImgReady(worldSprites.platformMoving)) {
-          ctx.drawImage(worldSprites.platformMoving, mp.x, mp.y - 4, mp.w, mp.h + 8);
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(mp.x, mp.y - 2, mp.w, mp.h + 4, 8);
+          ctx.clip();
+          ctx.drawImage(worldSprites.platformMoving, mp.x, mp.y - 2, mp.w, mp.h + 4);
+          ctx.restore();
         } else {
           ctx.fillStyle = "#0369a1";
           ctx.beginPath();
           ctx.roundRect(mp.x, mp.y, mp.w, mp.h, 8);
           ctx.fill();
-          ctx.fillStyle = "#7dd3fc";
-          ctx.fillRect(mp.x + 8, mp.y + 3, mp.w - 16, 4);
         }
       }
 
       for (const pool of lvl.pools || []) {
         const wave = Math.sin(nowMs * 0.006) * 2.5;
         ctx.fillStyle = pool.color;
-        ctx.globalAlpha = 0.78;
+        ctx.globalAlpha = 0.8;
         ctx.beginPath();
         ctx.roundRect(pool.x, pool.y + wave * 0.4, pool.w, pool.h + 4, 6);
         ctx.fill();
         ctx.globalAlpha = 1;
       }
 
-      // Basınç plakası
       const sw = lvl.switchPlate;
       const switchImg = plateActive ? worldSprites.switchOn : worldSprites.switchOff;
       if (WORLD_CONFIG.useExternalWorld && isImgReady(switchImg)) {
-        ctx.drawImage(switchImg, sw.x - 4, sw.y - 8, sw.w + 8, sw.h + 12);
+        ctx.drawImage(switchImg, sw.x - 4, sw.y - 10, sw.w + 8, sw.h + 14);
       } else {
         ctx.fillStyle = plateActive ? "#22c55e" : "#f59e0b";
         ctx.beginPath();
@@ -1378,41 +1207,28 @@
         ctx.fill();
       }
 
-      // Kapı
       const doorY = plateActive ? lvl.door.openY : lvl.door.y;
       const doorImg = plateActive ? worldSprites.doorOpen : worldSprites.doorClosed;
       if (WORLD_CONFIG.useExternalWorld && isImgReady(doorImg)) {
-        ctx.drawImage(doorImg, lvl.door.x - 8, doorY - 8, lvl.door.w + 16, lvl.door.h + 8);
+        ctx.drawImage(doorImg, lvl.door.x - 10, doorY - 12, lvl.door.w + 20, lvl.door.h + 12);
       } else {
-        ctx.save();
-        ctx.shadowColor = plateActive ? "rgba(74, 222, 128, 0.55)" : "rgba(244, 63, 94, 0.4)";
-        ctx.shadowBlur = 18;
         ctx.fillStyle = plateActive ? "#22c55e" : "#e11d48";
         ctx.beginPath();
         ctx.roundRect(lvl.door.x, doorY, lvl.door.w, lvl.door.h, [18, 18, 4, 4]);
         ctx.fill();
-        ctx.restore();
       }
 
-      // Yıldızlar
       const starImg = WORLD_CONFIG.useExternalWorld ? getStarFrame(nowMs) : null;
       for (const s of lvl.stars) {
         if (s.collected) continue;
         const bob = Math.sin(nowMs * 0.005 + s.x) * 5;
         if (starImg) {
-          ctx.drawImage(starImg, s.x - 20, s.y + bob - 20, 40, 40);
+          ctx.drawImage(starImg, s.x - 18, s.y + bob - 18, 36, 36);
         } else {
-          ctx.save();
-          ctx.translate(s.x, s.y + bob);
-          ctx.fillStyle = "rgba(251, 191, 36, 0.25)";
-          ctx.beginPath();
-          ctx.arc(0, 0, 18, 0, Math.PI * 2);
-          ctx.fill();
           ctx.fillStyle = "#fbbf24";
           ctx.beginPath();
-          ctx.arc(0, 0, 10, 0, Math.PI * 2);
+          ctx.arc(s.x, s.y + bob, 11, 0, Math.PI * 2);
           ctx.fill();
-          ctx.restore();
         }
       }
 
@@ -1441,6 +1257,7 @@
         ctx.globalAlpha = Math.max(0, h.life);
         ctx.fillStyle = "#f472b6";
         ctx.font = "bold 24px sans-serif";
+        ctx.textAlign = "left";
         ctx.fillText("♥", h.x - 10, h.y);
       }
       ctx.globalAlpha = 1;
